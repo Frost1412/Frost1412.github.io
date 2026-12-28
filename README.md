@@ -26,6 +26,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no audio files: ope
 | `js/data.js` | every word, project, skill and link, in both languages |
 | `js/acts.js` | the scenes: what stands in each and how it moves |
 | `js/film.js` | the projector: turns scroll into the progress of each pinned scene |
+| `js/burst.js` | the explosion of the opening scene |
 | `js/sky.js` | the living painting (WebGL) and the drifting chips of paint |
 | `js/main.js` | loading, the bar, pause menu and radio, jumps by `#hash`, save file, keyboard and gamepad |
 | `js/trial.js` | the fight |

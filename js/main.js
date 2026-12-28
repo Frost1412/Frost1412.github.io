@@ -133,11 +133,16 @@
   /* ---------- start: fonts and the pictures of the first view, then the curtain ---------- */
   async function boot() {
     const el = $('#boot'), h = location.hash; $('#plain').remove(); SND.set('fx', save.fx); SND.set('music', save.music); SKY.open(); mount(); const first = h === '#resume' ? $('#s-resume') : place(h).pin;
-    const need = [document.fonts.load('40px "MF Display"', 'Kế'), document.fonts.load('16px "Noto Serif"', 'Kế'), ...$$('.pic', first).map(p => ART.fetchPic(p.dataset.src))]; let n = 0;
-    const step = () => { el.style.setProperty('--p', ++n / need.length); el.setAttribute('aria-valuenow', Math.round(100 * n / need.length)); }; need.forEach(p => p.then(step, step));
-    await Promise.race([Promise.allSettled(need), new Promise(f => setTimeout(f, 8000))]); await ART.load(first).catch(() => {}); FILM.measure();
+    const need = [document.fonts.load('40px "MF Display"', 'Kế'), document.fonts.load('16px "Noto Serif"', 'Kế'), ...$$('.pic', first).map(p => ART.fetchPic(p.dataset.src))];
+    // the paint rises smoothly towards what has really arrived; a first visit gets to see the portrait being painted, a return is quicker
+    let n = 0, all = false, shown = 0, last = performance.now(); const pace = MF.still() ? .15 : save.seen.length ? .8 : 1.7, num = $('.b-num', el), step = () => { n++; }; need.forEach(p => p.then(step, step));
+    const painted = new Promise(done => { (function rise(now) { const goal = all ? 1 : n / need.length * .94, dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now; shown = Math.min(goal, shown + dt / pace); el.style.setProperty('--p', shown.toFixed(4)); num.textContent = Math.round(shown * 100); el.setAttribute('aria-valuenow', Math.round(shown * 100)); if (shown < 1) requestAnimationFrame(rise); else done(); })(last); });
+    await Promise.race([Promise.allSettled(need), new Promise(f => setTimeout(f, 8000))]); await ART.load(first).catch(() => {}); all = true; await painted; FILM.measure();
     if (h === '#resume') sheet(true); else { if (h.length > 1 && place(h) !== FILM.acts[0]) scrollTo({ top: spot(place(h)), behavior: 'instant' }); FILM.start(); }
-    el.classList.add('is-gone'); setTimeout(() => el.remove(), 700); root.classList.add('is-open');
+    if (first === FILM.acts[0].pin && !MF.still()) { // the painted portrait gives way to the real one in a flash, and the scene goes off
+      el.classList.add('is-full'); await new Promise(f => setTimeout(f, 360)); const w = document.createElement('i'); w.className = 'flash'; document.body.append(w); el.remove(); w.animate({ opacity: [1, 0] }, { duration: 460, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).finished.then(() => w.remove(), () => w.remove());
+    } else { el.classList.add('is-gone'); setTimeout(() => el.remove(), 700); }
+    root.classList.add('is-open');
     // the later acts fetch their pictures quietly, one after another
     (window.requestIdleCallback || setTimeout)(async () => { for (const a of FILM.acts) await ART.load(a.pin); for (const f of ['menu', 'menu-tall']) await ART.fetchPic(`img/bg-${f}.webp`).catch(() => {}); });
   }

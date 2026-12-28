@@ -19,7 +19,7 @@ In a hurry? The [one-page résumé](https://frost1412.github.io/#resume) has eve
 
 ## How it is made
 
-Plain HTML, CSS and JavaScript. No framework, no build step, no audio files: open `index.html` and it runs.
+Plain HTML, CSS and JavaScript. No framework, no build step, no libraries: open `index.html` and it runs.
 
 | File | What it does |
 | :-- | :-- |
@@ -29,10 +29,11 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no audio files: ope
 | `js/burst.js` | the explosion of the opening scene |
 | `js/awake.js` | something behind the portrait |
 | `js/sky.js` | the living painting (WebGL) and the drifting chips of paint |
-| `js/main.js` | loading, the bar, pause menu and radio, jumps by `#hash`, save file, keyboard and gamepad |
+| `js/main.js` | loading, the bar, pause menu, jumps by `#hash`, save file, keyboard and gamepad |
 | `js/trial.js` | the fight |
 | `js/art.js` | foes, the pixel world, and loading of pictures |
-| `js/audio.js` | sound effects, synthesised with Web Audio |
+| `js/audio.js` | sound effects, synthesised with Web Audio, and the looping music |
+| `tools/per-aspera.mjs` | the score and the instruments of the music, rendered to `audio/per-aspera.m4a` |
 | `js/mf.js`, `css/mf.css` | the paint: brush strokes, torn paper, fan menu, wipes |
 | `css/game.css` | where things stand in each scene |
 | `js/pics.js` | picture sizes and the tiny silhouettes shown while they load |
@@ -41,4 +42,4 @@ An element moves when it carries `data-t="in0 in1 out0 out1|from|to"`; the lette
 
 ## Credits
 
-The interface is inspired by role-playing game menus. It is a personal work, not affiliated with any game company, and hosts no game assets. The optional music is one song, Hero's Awakening from ATLUS's Metaphor: ReFantazio Original Soundtrack, played by YouTube's own player; nothing is loaded from YouTube before you press the note button.
+The interface is inspired by role-playing game menus. It is a personal work, not affiliated with any game company, and hosts no game assets. The music, *Per aspera*, is an original piece written and synthesised for this site; it loads only when you turn it on.

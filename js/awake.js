@@ -37,7 +37,7 @@ const AWAKE = (() => {
     }
     function flash() { if (MF.still()) return; const w = document.createElement('i'); w.className = 'flash is-gold'; document.body.append(w); const end = () => w.remove(); w.animate({ opacity: [1, 0] }, { duration: 620, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).finished.then(end, end); }
     /* cross over, either way: the scene goes off again in its new colours */
-    function cross(to) { calm(); flash(); root.classList.toggle('is-awake', to); if (!MF.still()) pin.querySelectorAll('.lc i, .sun, .h-ring, .h-me').forEach(e => e.getAnimations().forEach(a => { if (a.animationName && /slam|boom|punch/.test(a.animationName)) { a.currentTime = 0; a.play(); } })); restart(); }
+    function cross(to) { calm(); flash(); root.classList.toggle('is-awake', to); SND.swell(to); if (!MF.still()) pin.querySelectorAll('.lc i, .sun, .h-ring, .h-me').forEach(e => e.getAnimations().forEach(a => { if (a.animationName && /slam|boom|punch/.test(a.animationName)) { a.currentTime = 0; a.play(); } })); restart(); }
     function hit(cx, cy) {
       if (on()) { SND.play('back'); cross(false); return 1; }
       if (!me.querySelector('.pic[data-wait]') && ++n >= NEED) { if (!MF.still()) shatter(cx, cy); SND.play('shatter'); SND.play('awake'); cross(true); return 1; }

@@ -2,8 +2,7 @@
 (() => {
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)], { ui, me, quests, classes, menu } = DATA, { pic } = ART;
   const stage = $('#stage'), root = document.documentElement, bar = $('#bar'), pause = $('#pause'), ALL = menu.map(m => m.id);
-  let playing = false; // the song
-  const save = { lang: /^vi/i.test(navigator.language) ? 'vi' : 'en', seen: [], fx: true, still: false, best: 0 };
+  const save = { lang: /^vi/i.test(navigator.language) ? 'vi' : 'en', seen: [], fx: true, music: false, still: false, best: 0 };
   try { Object.assign(save, JSON.parse(localStorage.getItem('kk-save') || '{}')); } catch { /* private window: play without a save */ }
   save.seen = save.seen.filter(id => ALL.includes(id)); // saves made when there were other chapters
   const keep = () => { try { localStorage.setItem('kk-save', JSON.stringify(save)); } catch { /* same */ } };
@@ -26,7 +25,7 @@
   /* ---------- the bar and the pause menu ---------- */
   function drawBar() {
     bar.innerHTML = `<a class="bar-me" href="#title">Kaiser Kim</a><nav aria-label="${t(ui.chapters)}">${menu.map(m => `<a href="#${m.id}" data-mf="tag" data-for="${m.id}" ${hued(m.hue)}>${t(m.word)}</a>`).join('')}</nav>
-      ${langs()}<button class="bar-snd" data-radio aria-pressed="${playing}" aria-expanded="${!$('#radio').hidden}" aria-controls="radio" aria-label="${t(ui.radio)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l10-2v12.5"/><ellipse cx="6.5" cy="17.5" rx="2.7" ry="2.1"/><ellipse cx="16.5" cy="15.5" rx="2.7" ry="2.1"/><path class="off" d="M3 3l18 18"/></svg></button><button class="bar-menu" data-pause aria-haspopup="dialog"><kbd>Esc</kbd>${t(ui.menu)}</button><i class="bar-way" aria-hidden="true"></i>`;
+      ${langs()}<button class="bar-snd" data-music aria-pressed="${save.music}" aria-label="${t(ui.music)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l10-2v12.5"/><ellipse cx="6.5" cy="17.5" rx="2.7" ry="2.1"/><ellipse cx="16.5" cy="15.5" rx="2.7" ry="2.1"/><path class="off" d="M3 3l18 18"/></svg></button><button class="bar-menu" data-pause aria-haspopup="dialog"><kbd>Esc</kbd>${t(ui.menu)}</button><i class="bar-way" aria-hidden="true"></i>`;
   }
   function openPause() {
     const now = Math.max(0, ALL.indexOf(bar.dataset.at));
@@ -45,7 +44,7 @@
 
   /* ---------- wiring, run once per language ---------- */
   function mount() {
-    ready = false; root.lang = save.lang; root.classList.toggle('is-still', save.still); drawBar(); drawRadio(); stage.innerHTML = ACTS.html(t); $('#s-resume').innerHTML = resume();
+    ready = false; root.lang = save.lang; root.classList.toggle('is-still', save.still); drawBar(); stage.innerHTML = ACTS.html(t); $('#s-resume').innerHTML = resume();
     TRIAL.mount($('#s-fight'), t, n => { save.best = Math.min(save.best || 99, n); keep(); return save.best; }, moved);
     FILM.load(stage, ACTS.plays(t, { vi: save.lang === 'vi', tick: moved, to: (id, p) => scrollTo({ top: FILM.spot(FILM.find(id), p), behavior: MF.still() ? 'instant' : 'smooth' }) }), heard);
     MF.dress(bar); MF.dress(stage); ready = true;
@@ -82,33 +81,20 @@
   /* ---------- settings ---------- */
   function config() {
     const d = $('#config'), box = (k, l) => `<label class="mf-pick"><input type="checkbox" data-k="${k}"${save[k] ? ' checked' : ''}>${t(l)}</label>`;
-    d.innerHTML = `<div class="mf-note-box"><h2 id="cfg-h" class="mf-caps">${t(ui.config)}</h2><div class="cfg">${langs()}${box('fx', ui.sound)}${box('still', ui.still)}</div><p class="cfg-keys">${t(ui.keys)}</p><form method="dialog" class="btns"><button class="mf-btn" data-mf="tag" autofocus>${t(ui.done)}</button><button class="mf-btn" data-mf="tag" type="button" data-forget>${t(ui.forget)}</button></form><p class="e-credit">${t(ui.credit)}</p></div>`;
-    $$('[data-k]', d).forEach(i => { i.onchange = () => { const k = i.dataset.k; save[k] = i.checked; keep(); if (k === 'still') root.classList.toggle('is-still', i.checked); else SND.set(k, i.checked); SND.play('move'); }; });
+    d.innerHTML = `<div class="mf-note-box"><h2 id="cfg-h" class="mf-caps">${t(ui.config)}</h2><div class="cfg">${langs()}${box('fx', ui.sound)}${box('music', ui.music)}${box('still', ui.still)}</div><p class="cfg-keys">${t(ui.keys)}</p><form method="dialog" class="btns"><button class="mf-btn" data-mf="tag" autofocus>${t(ui.done)}</button><button class="mf-btn" data-mf="tag" type="button" data-forget>${t(ui.forget)}</button></form><p class="e-credit">${t(ui.credit)}</p></div>`;
+    $$('[data-k]', d).forEach(i => { i.onchange = () => { const k = i.dataset.k; if (k === 'music') return music(); save[k] = i.checked; keep(); if (k === 'still') root.classList.toggle('is-still', i.checked); else SND.set(k, i.checked); SND.play('move'); }; });
     $('[data-forget]', d).onclick = () => { Object.assign(save, { seen: [], best: 0 }); keep(); d.close(); if (pause.open) openPause(); MF.toast(t(ui.erased)); };
     if (!d.open) d.showModal(); MF.dress(d);
   }
 
   /* ---------- hands: mouse, keys, gamepad ---------- */
-  /* one song, played by YouTube's own player from ATLUS's release. Nothing is asked of YouTube before the first press; the player stays in sight while it plays */
-  const SONG = 'sJGDdLDn7as', YT = 'https://www.youtube-nocookie.com', radio = $('#radio');
-  const drawMusic = () => $('.bar-snd')?.setAttribute('aria-pressed', playing), tell = m => $('iframe', radio)?.contentWindow.postMessage(JSON.stringify({ id: 1, channel: 'widget', ...m }), YT);
-  function drawRadio() {
-    radio.setAttribute('aria-label', t(ui.radio)); if (!radio.firstChild) radio.innerHTML = '<div class="ra-top"></div><div class="ra-box"></div>';
-    $('.ra-top', radio).innerHTML = `<a href="https://www.youtube.com/watch?v=${SONG}" target="_blank" rel="noopener" title="${t(ui.song)}">Hero’s Awakening</a><button data-radio aria-label="${t(ui.shut)}">×</button>`; drawMusic();
-  }
-  function openRadio(on = radio.hidden) {
-    radio.hidden = !on; playing = false; drawRadio(); $('.bar-snd').setAttribute('aria-expanded', on); if (!on) { $('.ra-box', radio).replaceChildren(); $('.bar-snd').focus({ preventScroll: true }); return; }
-    const f = document.createElement('iframe'); Object.assign(f, { title: 'Hero’s Awakening, YouTube', allow: 'autoplay; encrypted-media', referrerPolicy: 'strict-origin-when-cross-origin', src: `${YT}/embed/${SONG}?enablejsapi=1&autoplay=1&playsinline=1&rel=0&loop=1&playlist=${SONG}&hl=${save.lang}&origin=${encodeURIComponent(location.origin)}` }); f.onload = () => tell({ event: 'listening' }); $('.ra-box', radio).replaceChildren(f);
-  }
-  addEventListener('message', e => {
-    if (e.origin !== YT || e.source !== $('iframe', radio)?.contentWindow) return; let m; try { m = JSON.parse(e.data); } catch { return; }
-    const s = m.event === 'onStateChange' ? m.info : m.info?.playerState; if (typeof s === 'number' && playing !== (s === 1 || s === 3)) { playing = !playing; drawMusic(); }
-  });
-  function music() { if (radio.hidden) openRadio(true); else tell({ event: 'command', func: playing ? 'pauseVideo' : 'playVideo', args: [] }); }
+  /* the music plays only for those who ask for it, and the choice is remembered */
+  function music() { save.music = !save.music; keep(); SND.set('music', save.music); $('.bar-snd').setAttribute('aria-pressed', save.music); const c = $('#config [data-k=music]'); if (c) c.checked = save.music; MF.toast(save.music ? `“Per aspera”` : `${t(ui.music)}: ${t(ui.off)}`, { ms: 1800 }); }
+  document.addEventListener('nosong', () => { if (save.music) music(); MF.toast(t(ui.noSong)); });
   document.addEventListener('click', e => {
     const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset, h = b.getAttribute('href');
     if (h?.[0] === '#') { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); go(h); }
-    else if ('pause' in d) openPause(); else if ('close' in d) pause.close(); else if ('config' in d) config(); else if ('radio' in d) openRadio(); else if ('print' in d) print();
+    else if ('pause' in d) openPause(); else if ('close' in d) pause.close(); else if ('config' in d) config(); else if ('music' in d) music(); else if ('print' in d) print();
     else if (d.lang) { if (d.lang !== save.lang) { save.lang = d.lang; keep(); reload(); if (pause.open) openPause(); if ($('#config').open) config(); } }
     else if ('copy' in d) (navigator.clipboard ? navigator.clipboard.writeText(me.mail) : Promise.reject()).then(() => MF.toast(t(ui.copied)), () => MF.toast(me.mail, { ms: 9000 }));
   });
@@ -135,7 +121,7 @@
 
   /* ---------- start: fonts and the pictures of the first view, then the curtain ---------- */
   async function boot() {
-    const el = $('#boot'), h = location.hash; $('#plain').remove(); SND.set('fx', save.fx); SKY.open(); mount(); const first = h === '#resume' ? $('#s-resume') : place(h).pin;
+    const el = $('#boot'), h = location.hash; $('#plain').remove(); SND.set('fx', save.fx); SND.set('music', save.music); SKY.open(); mount(); const first = h === '#resume' ? $('#s-resume') : place(h).pin;
     const need = [document.fonts.load('40px "MF Display"', 'Kế'), document.fonts.load('16px "Noto Serif"', 'Kế'), ...$$('.pic', first).map(p => ART.fetchPic(p.dataset.src))];
     // the paint rises smoothly towards what has really arrived; a first visit gets to see the portrait being painted, a return is quicker
     let n = 0, all = false, shown = 0, last = performance.now(); const pace = MF.still() ? .15 : save.seen.length ? .8 : 1.7, num = $('.b-num', el), step = () => { n++; }; need.forEach(p => p.then(step, step));

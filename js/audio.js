@@ -1,7 +1,7 @@
 /* Every sound effect is synthesised here: no audio files. Nothing plays before the first key press or tap. */
 const SND = (() => {
   const AC = window.AudioContext || window.webkitAudioContext;
-  let ctx, out, fxBus, noiseBuf, on = { fx: true };
+  let ctx, out, fxBus, noiseBuf, on = { fx: true, music: false }, song, songBus, tape, loud = false;
   const hz = n => 440 * 2 ** ((n - 69) / 12);
 
   function wire(c) {
@@ -38,9 +38,23 @@ const SND = (() => {
     lose: t => [57, 53, 50].forEach((n, i) => tone(t + i * .22, hz(n), 1, { vol: .18 })),
   };
 
+  /* the music: one file, fetched only when somebody wants it. It loops inside itself, from .25 s for LOOP seconds, so there is no gap */
+  const LOOP = 93.91303854875284, SONG = 'audio/per-aspera.m4a';
+  function level(s = .5) { if (!songBus) return; const g = songBus.gain; g.cancelScheduledValues(ctx.currentTime); g.setTargetAtTime(on.music && !document.hidden ? (loud ? 1.2 : .85) : 0, ctx.currentTime, s); }
+  async function sing() {
+    if (!ctx || ctx.state !== 'running') return; if (!on.music) { level(.25); const s = song; song = null; s?.stop(ctx.currentTime + 1.5); return; }
+    if (song) return level(); if (!songBus) { songBus = ctx.createGain(); songBus.gain.value = 0; songBus.connect(ctx.destination); }
+    tape ||= fetch(SONG).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => new Promise((f, no) => ctx.decodeAudioData(b, f, no)));
+    let b; try { b = await tape; } catch { tape = null; document.dispatchEvent(new Event('nosong')); return; } if (song || !on.music) return;
+    song = ctx.createBufferSource(); song.buffer = b; song.loop = true; song.loopStart = .25; song.loopEnd = .25 + LOOP; song.connect(songBus); song.start(0, .25); level();
+  }
+
   return {
-    wake() { if (!AC) return; if (!ctx) { ctx = new AC(); wire(ctx); } if (ctx.state !== 'running') ctx.resume().catch(() => {}); },
+    wake() { if (!AC) return; if (!ctx) { ctx = new AC(); wire(ctx); } if (ctx.state !== 'running') ctx.resume().then(sing, () => {}); else if (on.music && !song) sing(); },
     play(name) { if (on.fx && ctx && ctx.state === 'running') FX[name]?.(ctx.currentTime); },
-    set(k, v) { on[k] = v; },
+    set(k, v) { on[k] = v; if (k === 'music') sing(); },
+    swell(v) { loud = v; level(.35); },
+    rest() { if (!ctx) return; if (document.hidden) { level(.12); setTimeout(() => { if (document.hidden) ctx.suspend(); }, 700); } else ctx.resume().then(() => level(), () => {}); },
   };
 })();
+document.addEventListener('visibilitychange', () => SND.rest());

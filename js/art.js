@@ -53,10 +53,10 @@ const ART = (() => {
   const icon = k => `<svg class="ico" viewBox="-42 -42 84 84" aria-hidden="true"><path d="${ICON[k]}" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>`;
 
   /* a tiny world: land from layered noise, four peoples that settle and spread, and a meteor wherever you click */
-  function world(cv) {
+  function world(cv, told) {
     const w = cv.width = 208, h = cv.height = 117, g = cv.getContext('2d'), I = g.createImageData(w, h), E = new Float32Array(w * h), burn = new Uint8Array(w * h);
     const PAL = [[-.2, '16343f'], [-.09, '1f5254'], [0, '3b8583'], [.035, 'd9c58f'], [.13, '6b9e4f'], [.21, '3f7340'], [.28, '8a7a5c'], [.35, '6b6660'], [9, 'eef0ea']].map(([v, c]) => [v, [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16))]);
-    const FOLK = [[244, 34, 74], [248, 248, 245], [227, 169, 0], [187, 102, 209]]; let seed = 4242, homes = [], loop = 0, sky = [];
+    const FOLK = [[244, 34, 74], [248, 248, 245], [227, 169, 0], [187, 102, 209]]; let seed = 69, homes = [], loop = 0, sky = [], goal = 420;
     const at = (x, y) => (y | 0) * w + (x | 0), ground = (x, y) => x > 1 && y > 1 && x < w - 2 && y < h - 2 && E[at(x, y)] > .035 && E[at(x, y)] < .22 && !burn[at(x, y)];
     function make(s) {
       seed = s; homes = []; burn.fill(0); const r = MF.rng(s);
@@ -65,11 +65,13 @@ const ART = (() => {
       draw(); clearInterval(loop); if (!MF.still()) loop = setInterval(grow, 110); else { for (let i = 0; i < 260; i++) grow(1); draw(); }
     }
     function grow(silent) {
-      if (!cv.isConnected || (!cv.offsetParent && silent !== 1)) { if (!cv.isConnected) clearInterval(loop); return; }
-      if (homes.length && homes.length < 420) { const q = homes[Math.random() * homes.length | 0], a = Math.random() * 6.28, d = 2 + Math.random() * 3, x = q.x + Math.cos(a) * d | 0, y = q.y + Math.sin(a) * d | 0; if (ground(x, y) && !homes.some(p => Math.abs(p.x - x) < 2 && Math.abs(p.y - y) < 2)) homes.push({ x, y, f: q.f }); }
+      if (!cv.isConnected || (silent !== 1 && !cv.closest('.live'))) { if (!cv.isConnected) clearInterval(loop); return; }
+      const many = goal - homes.length; for (let n = Math.min(90, many > 40 ? 90 : many * 2); n > 0 && homes.length && homes.length < goal; n--) settle();
       if (silent !== 1) draw();
     }
+    function settle() { const q = homes[Math.random() * homes.length | 0], a = Math.random() * 6.28, d = 2 + Math.random() * 3, x = q.x + Math.cos(a) * d | 0, y = q.y + Math.sin(a) * d | 0; if (ground(x, y) && !homes.some(p => Math.abs(p.x - x) < 2 && Math.abs(p.y - y) < 2)) homes.push({ x, y, f: q.f }); }
     function draw() {
+      told?.(homes.length);
       const D = I.data; for (let i = 0, p = 0; i < E.length; i++, p += 4) { let k = 0; while (E[i] > PAL[k][0]) k++; const c = PAL[k][1], lit = 1 + Math.max(-.28, Math.min(.28, (E[i] - (E[i - w - 1] ?? E[i])) * 5)) * (E[i] > 0), b = burn[i] ? .42 : 1; D[p] = c[0] * lit * b; D[p + 1] = c[1] * lit * b; D[p + 2] = c[2] * lit * b; D[p + 3] = 255; }
       g.putImageData(I, 0, 0); for (const q of homes) { g.fillStyle = `rgb(${FOLK[q.f]})`; g.fillRect(q.x, q.y, 1, 1); g.fillStyle = '#1a1412'; g.fillRect(q.x, q.y + 1, 1, 1); }
       for (const m of sky) { const x = m.x + (1 - m.t) * 60, y = m.y - (1 - m.t) * 70; g.fillStyle = '#ffd84a'; for (let i = 0; i < 12; i++) g.fillRect(x + i * 1.4, y - i * 1.6, 2, 2); g.fillStyle = '#ec533d'; g.fillRect(x - 2, y - 2, 5, 5); g.fillStyle = '#fff'; g.fillRect(x - 1, y - 1, 2, 2); }
@@ -83,7 +85,7 @@ const ART = (() => {
       (function fall() { m.t = Math.min(1, (performance.now() - t0) / 420); draw(); if (m.t < 1) return requestAnimationFrame(fall); sky.splice(sky.indexOf(m), 1); crash(x, y); })();
     }
     cv.onclick = e => { const b = cv.getBoundingClientRect(), key = !e.detail; SND.play('meteor'); meteor(key ? 40 + Math.random() * 128 : (e.clientX - b.left) / b.width * w, key ? 30 + Math.random() * 57 : (e.clientY - b.top) / b.height * h); };
-    make(seed); return { next: () => make(Math.random() * 9e5 | 0) };
+    make(seed); return { next: () => make(Math.random() * 9e5 | 0), reach(p) { const g = 4 + Math.round(p * 416); if (g === goal) return; goal = g; if (homes.length > goal) { homes.length = goal; draw(); } else if (MF.still()) { for (let i = 0; i < 60; i++) grow(1); draw(); } } };
   }
 
   /* the voice: brush bars that leave the mouth. [height, speed of change, roughness] for each of the eight emotions */

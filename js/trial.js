@@ -1,10 +1,9 @@
-/* The Trial: three foes, four commands, one timed ring. Returns { start, stop }. */
+/* The Trial: three foes, four commands, one timed ring. It waits behind a gate; scrolling away or Esc leaves it. */
 const TRIAL = (() => {
   const $ = (q, r = document) => r.querySelector(q), wait = ms => new Promise(f => setTimeout(f, MF.still() ? Math.min(ms, 350) : ms));
-  let el, t, onWin, run = 0, S, busy = true;
+  let el, t, onWin, run = 0, S, busy = true, open = false;
 
   const html = t => `
-    <h1 class="mf-sr">${t(DATA.menu[3].word)}</h1>
     <svg class="mf-lines" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 120L1600 700M1290 0L520 900M560 380H1600"/><circle cx="560" cy="380" r="330"/></svg>
     <div class="foe"><div class="foe-art"></div><div class="aim" hidden><i class="fix"></i><i class="run"></i></div><b class="dmg mf-num" aria-hidden="true"></b></div>
     <div class="foe-hud"><p class="mf-tag is-paper" data-mf="tag"></p><i class="mf-meter" role="meter" aria-valuemin="0" aria-valuemax="100"></i><p class="weakness"></p></div>
@@ -12,7 +11,8 @@ const TRIAL = (() => {
     <div class="orders"><p class="log" role="status"></p>
       <ul class="mf-list" aria-label="${t(DATA.ui.askTrial)}">${Object.entries(DATA.moves).map(([id, m]) => `<li class="mf-row" data-mf="band"><button data-move="${id}"><b>${t(m.word)}</b><span>${t(m.act)}</span></button>${ART.icon({ scholar: 'book', mage: 'star', artificer: 'gear', observe: 'eye' }[id])}</li>`).join('')}</ul></div>
     <div class="hero-hud"><p>${t(DATA.ui.resolve)} <b class="mf-num"></b></p><i class="mf-meter" role="meter" aria-label="${t(DATA.ui.resolve)}" aria-valuemin="0" aria-valuemax="100"></i></div>
-    <div class="verdict" hidden></div>`;
+    <div class="verdict" hidden></div>
+    <div class="gate"><div><h2>${t(DATA.menu.find(m => m.id === 'trial').word)}</h2><p>${t(DATA.ui.gate)}</p><p class="btns"><button class="mf-btn is-hot" data-mf="tag" data-fight>${t(DATA.ui.fight)}</button></p></div></div>`;
 
   function hud() {
     const f = S.foe, p = Math.max(0, S.fhp) / f.hp, m = $('.foe-hud .mf-meter', el), h = $('.hero-hud .mf-meter', el);
@@ -64,12 +64,14 @@ const TRIAL = (() => {
   }
   function verdict(win) {
     const v = $('.verdict', el), u = DATA.ui; v.hidden = false; SND.play(win ? 'win' : 'lose'); if (win) SND.mood('calm'); const best = win ? onWin(S.turns) : 0;
-    v.innerHTML = `<div class="v-in"><h2>${t(win ? u.won : u.lost)}</h2>${win ? `<p class="v-num"><span class="mf-num">${S.turns}</span> <small>${t(u.turns)} · ${t(u.best)} ${best}</small></p>` : ''}<p>${t(win ? u.wonText : u.lostText)}</p><p class="btns">${win ? `<a class="mf-btn is-hot" data-mf="tag" href="#bonds">${t(u.write)}</a><button class="mf-btn" data-mf="tag" data-again>${t(u.again)}</button>` : `<button class="mf-btn is-hot" data-mf="tag" data-again>${t(u.again)}</button><a class="mf-btn" data-mf="tag" href="#menu">${t(u.leave)}</a>`}</p></div>`;
-    MF.dress(v); $('[data-again]', v).onclick = start; $('.mf-btn', v).focus({ preventScroll: true });
+    v.innerHTML = `<div class="v-in"><h2>${t(win ? u.won : u.lost)}</h2>${win ? `<p class="v-num"><span class="mf-num">${S.turns}</span> <small>${t(u.turns)} · ${t(u.best)} ${best}</small></p>` : ''}<p>${t(win ? u.wonText : u.lostText)}</p><p class="btns">${win ? `<a class="mf-btn is-hot" data-mf="tag" href="#bonds">${t(u.write)}</a><button class="mf-btn" data-mf="tag" data-again>${t(u.again)}</button>` : `<button class="mf-btn is-hot" data-mf="tag" data-again>${t(u.again)}</button><button class="mf-btn" data-mf="tag" data-leave>${t(u.leave)}</button>`}</p></div>`;
+    MF.dress(v); $('[data-again]', v).onclick = start; if (!win) $('[data-leave]', v).onclick = leave; $('.mf-btn', v).focus({ preventScroll: true });
   }
-  function start() { run++; $('.verdict', el).hidden = true; S = { hp: 100, turns: 0, edge: 1 }; SND.mood('fight'); $('.foe-art', el).getAnimations().forEach(a => a.cancel()); meet(0, run); $('[data-move]', el).focus({ preventScroll: true }); }
+  function gate() { el.classList.add('at-gate'); $('.gate', el).hidden = false; $('.verdict', el).hidden = true; $('.foe-art', el).innerHTML = ART.foe(DATA.foes[0].id, ''); }
+  function leave() { if (!open) return false; open = false; run++; SND.mood('calm'); gate(); return true; }
+  function start() { run++; open = true; el.classList.remove('at-gate'); $('.gate', el).hidden = true; $('.verdict', el).hidden = true; S = { hp: 100, turns: 0, edge: 1 }; SND.mood('fight'); $('.foe-art', el).getAnimations().forEach(a => a.cancel()); meet(0, run); $('[data-move]', el).focus({ preventScroll: true }); }
   return {
-    html, start, stop() { run++; SND.mood('calm'); },
-    mount(root, tr, won, moved) { el = root; t = tr; onWin = won; MF.list($('.mf-list', el), { move: moved, pick: (_, r) => act($('button', r).dataset.move) }); },
+    html, leave,
+    mount(root, tr, won, moved) { if (open) SND.mood('calm'); open = false; run++; el = root; t = tr; onWin = won; gate(); $('[data-fight]', el).onclick = () => { el.scrollIntoView({ block: 'end', behavior: MF.still() ? 'instant' : 'smooth' }); SND.play('pick'); start(); }; MF.list($('.mf-list', el), { move: moved, pick: (_, r) => act($('button', r).dataset.move) }); },
   };
 })();

@@ -121,6 +121,7 @@ const DATA = (() => {
 
   /* small interface words */
   const ui = {
+    go: [['vi', 'Nhấp để tiếp tục', 'Chạm để tiếp tục'], ['en', 'Click to continue', 'Tap to continue'], ['it', 'Clicca per continuare', 'Tocca per continuare']],
     sheet: ['One-page résumé', 'Lý lịch một trang'], menu: ['Menu', 'Menu'], chapters: ['Chapters', 'Các chương'], on: ['on', 'bật'], off: ['off', 'tắt'],
     role: ['Master’s student, builder of study tools, games and models', 'Học viên thạc sĩ, làm công cụ học tập, trò chơi và mô hình AI'],
     back: ['Back', 'Trở về'], config: ['Settings', 'Cài đặt'], copy: ['Copy address', 'Chép địa chỉ'], copied: ['Address copied', 'Đã chép địa chỉ'],

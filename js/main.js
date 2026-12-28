@@ -99,7 +99,7 @@
     else if ('copy' in d) (navigator.clipboard ? navigator.clipboard.writeText(me.mail) : Promise.reject()).then(() => MF.toast(t(ui.copied)), () => MF.toast(me.mail, { ms: 9000 }));
   });
   for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => SND.wake(), { capture: true });
-  const escape = () => { if ($('#config').open) $('#config').close(); else if (pause.open) pause.close(); else if (root.classList.contains('is-sheet')) go('#title'); else if (!TRIAL.leave()) openPause(); };
+  const escape = () => { if (!root.classList.contains('is-open')) return; if ($('#config').open) $('#config').close(); else if (pause.open) pause.close(); else if (root.classList.contains('is-sheet')) go('#title'); else if (!TRIAL.leave()) openPause(); };
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return; const k = e.key.toLowerCase();
     if (k === 'escape') { e.preventDefault(); escape(); } else if ($('#config').open) return;
@@ -119,14 +119,25 @@
   addEventListener('gamepadconnected', () => { if (!pads++) poll(); }); addEventListener('gamepaddisconnected', () => { pads = Math.max(0, pads - 1); });
   addEventListener('popstate', () => { if (location.hash === '#resume') jump('#resume'); else if (root.classList.contains('is-sheet')) sheet(false); else if (location.hash) jump(location.hash); });
 
+  /* the count stops at 100 and waits. The same words take turns in three languages; a press anywhere, or any key, lights the fuse */
+  const pressed = el => new Promise(done => {
+    const touch = matchMedia('(pointer: coarse)').matches ? 2 : 1, b = document.createElement('button'), off = new AbortController(), o = { signal: off.signal }; b.className = 'b-go'; b.setAttribute('aria-label', ui.go.find(x => x[0] === save.lang)[touch]);
+    b.innerHTML = `<span class="b-say">${ui.go.map((x, i) => `<span lang="${x[0]}"><svg viewBox="0 0 640 92" preserveAspectRatio="none" aria-hidden="true"><path d="${MF.paint('strip', 640, 92, { seed: [3, 8, 21][i], lines: false })[0]}"/></svg><b>${x[touch]}</b></span>`).join('')}</span>`;
+    for (const a of ['role', 'aria-label', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow']) el.removeAttribute(a); el.append(b); el.classList.add('is-ready'); b.focus({ preventScroll: true });
+    const go = () => { off.abort(); b.disabled = true; SND.play('meteor'); done(); }; b.addEventListener('click', go, o); el.addEventListener('wheel', e => e.preventDefault(), { ...o, passive: false });
+    addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /^(Tab|Shift|Control|Alt|Meta|CapsLock|F\d+)$/.test(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); go(); }, { ...o, capture: true });
+  });
+
   /* ---------- start: fonts and the pictures of the first view, then the curtain ---------- */
   async function boot() {
-    const el = $('#boot'), h = location.hash; $('#plain').remove(); SND.set('fx', save.fx); SND.set('music', save.music); SKY.open(); mount(); const first = h === '#resume' ? $('#s-resume') : place(h).pin;
+    const el = $('#boot'), h = location.hash; $('#plain').remove(); SND.set('fx', save.fx); SND.set('music', save.music); SKY.open(); mount(); stage.inert = $('#s-resume').inert = true; const first = h === '#resume' ? $('#s-resume') : place(h).pin;
     const need = [document.fonts.load('40px "MF Display"', 'Kế'), document.fonts.load('16px "Noto Serif"', 'Kế'), ...$$('.pic', first).map(p => ART.fetchPic(p.dataset.src))];
     // the paint rises smoothly towards what has really arrived; a first visit gets to see the portrait being painted, a return is quicker
     let n = 0, all = false, shown = 0, last = performance.now(); const pace = MF.still() ? .15 : save.seen.length ? .8 : 1.7, num = $('.b-num', el), step = () => { n++; }; need.forEach(p => p.then(step, step));
     const painted = new Promise(done => { (function rise(now) { const goal = all ? 1 : n / need.length * .94, dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now; shown = Math.min(goal, shown + dt / pace); el.style.setProperty('--p', shown.toFixed(4)); num.textContent = Math.round(shown * 100); el.setAttribute('aria-valuenow', Math.round(shown * 100)); if (shown < 1) requestAnimationFrame(rise); else done(); })(last); });
-    await Promise.race([Promise.allSettled(need), new Promise(f => setTimeout(f, 8000))]); await ART.load(first).catch(() => {}); all = true; await painted; FILM.measure();
+    await Promise.race([Promise.allSettled(need), new Promise(f => setTimeout(f, 8000))]); await ART.load(first).catch(() => {}); all = true; await painted;
+    (async () => { for (const p of $$('.pic[data-wait]', stage)) await ART.fetchPic(p.dataset.src).catch(() => {}); })(); // while it waits, the other pictures arrive
+    await pressed(el); stage.inert = $('#s-resume').inert = false; FILM.measure();
     if (h === '#resume') sheet(true); else { if (h.length > 1 && place(h) !== FILM.acts[0]) scrollTo({ top: spot(place(h)), behavior: 'instant' }); FILM.start(); }
     if (first === FILM.acts[0].pin && !MF.still()) { // the painted portrait gives way to the real one in a flash, and the scene goes off
       el.classList.add('is-full'); await new Promise(f => setTimeout(f, 360)); const w = document.createElement('i'); w.className = 'flash'; document.body.append(w); el.remove(); w.animate({ opacity: [1, 0] }, { duration: 460, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).finished.then(() => w.remove(), () => w.remove());

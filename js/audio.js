@@ -1,28 +1,24 @@
-/* Every sound is synthesised here: no audio files. Nothing plays before the first key press or tap. */
+/* Every sound effect is synthesised here: no audio files. Nothing plays before the first key press or tap. */
 const SND = (() => {
   const AC = window.AudioContext || window.webkitAudioContext;
-  let ctx, out, fxBus, musicBus, hall, noiseBuf, on = { fx: true, music: true }, mood = 'calm', timer = 0, nextBar = 0, bar = 0;
+  let ctx, out, fxBus, noiseBuf, on = { fx: true };
   const hz = n => 440 * 2 ** ((n - 69) / 12);
 
   function wire(c) {
     out = c.createDynamicsCompressor(); out.threshold.value = -16; out.connect(c.destination);
     fxBus = c.createGain(); fxBus.gain.value = .5; fxBus.connect(out);
-    musicBus = c.createGain(); musicBus.gain.value = 0; musicBus.connect(out);
-    const n = c.sampleRate * 2.6, ir = c.createBuffer(2, n, c.sampleRate);
-    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; }
-    hall = c.createConvolver(); hall.buffer = ir; const wet = c.createGain(); wet.gain.value = .5; hall.connect(wet); wet.connect(musicBus);
     noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   function tone(t, f, len, o = {}) {
     const a = ctx.createOscillator(), g = ctx.createGain(); a.type = o.type || 'triangle'; a.frequency.setValueAtTime(f, t); if (o.to) a.frequency.exponentialRampToValueAtTime(o.to, t + len);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.vol || .2, t + (o.attack || .004)); g.gain.exponentialRampToValueAtTime(.0001, t + len);
-    a.connect(g); g.connect(o.bus || fxBus); a.start(t); a.stop(t + len + .05);
+    a.connect(g); g.connect(fxBus); a.start(t); a.stop(t + len + .05);
   }
   function hiss(t, len, o = {}) {
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; s.loop = true;
     f.type = o.type || 'bandpass'; f.Q.value = o.q || .8; f.frequency.setValueAtTime(o.from || 900, t); f.frequency.exponentialRampToValueAtTime(o.to || 3000, t + len);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || .25, t + len * (o.peak || .25)); g.gain.exponentialRampToValueAtTime(.0001, t + len);
-    s.connect(f); f.connect(g); g.connect(o.bus || fxBus); s.start(t, Math.random() * .5); s.stop(t + len + .02);
+    s.connect(f); f.connect(g); g.connect(fxBus); s.start(t, Math.random() * .5); s.stop(t + len + .02);
   }
   const FX = {
     move: t => { hiss(t, .07, { from: 2400, to: 900, vol: .22 }); tone(t, 210, .07, { vol: .12, to: 150 }); },
@@ -42,32 +38,9 @@ const SND = (() => {
     lose: t => [57, 53, 50].forEach((n, i) => tone(t + i * .22, hz(n), 1, { vol: .18 })),
   };
 
-  /* a small score: a choir-like pad over a walking low string; the fight adds drums and moves faster */
-  const CHORDS = [[38, 57, 62, 65], [34, 58, 62, 65], [31, 55, 58, 62], [33, 57, 61, 64]], TUNE = [74, 0, 72, 69, 70, 0, 69, 65, 67, 0, 70, 74, 73, 0, 76, 69];
-  function voice(t, n, len, vol) {
-    for (const cents of [-7, 6]) {
-      const a = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); a.type = 'sawtooth'; a.frequency.value = hz(n); a.detune.value = cents;
-      f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = 1.1; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + len * .35); g.gain.linearRampToValueAtTime(0, t + len * 1.15);
-      a.connect(f); f.connect(g); g.connect(musicBus); g.connect(hall); a.start(t); a.stop(t + len * 1.2);
-    }
-  }
-  function playBar(t) {
-    const fight = mood === 'fight', beat = fight ? .4 : .72, len = beat * 4, c = CHORDS[bar % 4];
-    c.slice(1).forEach(n => voice(t, n, len, .055));
-    for (let i = 0; i < (fight ? 8 : 4); i++) { const at = t + i * len / (fight ? 8 : 4), n = c[0] + [0, 12, 7, 12, 0, 12, 10, 7][fight ? i : i * 2 % 8]; tone(at, hz(n), fight ? .26 : .8, { type: 'triangle', vol: fight ? .3 : .22, bus: musicBus }); }
-    if (fight || bar % 8 > 3) for (let i = 0; i < 4; i++) { const n = TUNE[(bar % 4) * 4 + i]; if (n) tone(t + i * beat, hz(n), beat * 1.7, { type: 'sine', vol: .1, attack: .03, bus: hall }); }
-    if (fight) for (let i = 0; i < 4; i++) { tone(t + i * beat, i % 2 ? 160 : 95, .18, { type: 'sine', vol: i % 2 ? .22 : .5, to: 40, bus: musicBus }); hiss(t + (i + .5) * beat, .06, { type: 'highpass', from: 6000, to: 7000, vol: .09, peak: .1, bus: musicBus }); }
-    bar++; return len;
-  }
-  function pump() { if (!ctx || ctx.state !== 'running') return; if (nextBar < ctx.currentTime) nextBar = ctx.currentTime + .06; while (nextBar < ctx.currentTime + 1.2) nextBar += playBar(nextBar); }
-  function fade() { if (!ctx) return; const v = on.music && !document.hidden ? .48 : 0; musicBus.gain.cancelScheduledValues(ctx.currentTime); musicBus.gain.setTargetAtTime(v, ctx.currentTime, .4); clearInterval(timer); timer = 0; if (v) { pump(); timer = setInterval(pump, 400); } }
-
   return {
-    wake() { if (!AC) return; if (!ctx) { ctx = new AC(); wire(ctx); } if (ctx.state !== 'running') ctx.resume().then(fade, () => {}); else if (!timer) fade(); },
+    wake() { if (!AC) return; if (!ctx) { ctx = new AC(); wire(ctx); } if (ctx.state !== 'running') ctx.resume().catch(() => {}); },
     play(name) { if (on.fx && ctx && ctx.state === 'running') FX[name]?.(ctx.currentTime); },
-    set(k, v) { on[k] = v; if (k === 'music') fade(); },
-    mood(m) { if (m !== mood) { mood = m; bar = 0; } },
-    quiet: fade,
+    set(k, v) { on[k] = v; },
   };
 })();
-document.addEventListener('visibilitychange', () => SND.quiet());

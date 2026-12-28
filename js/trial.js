@@ -63,15 +63,15 @@ const TRIAL = (() => {
     lock(false);
   }
   function verdict(win) {
-    const v = $('.verdict', el), u = DATA.ui; v.hidden = false; SND.play(win ? 'win' : 'lose'); if (win) SND.mood('calm'); const best = win ? onWin(S.turns) : 0;
+    const v = $('.verdict', el), u = DATA.ui; v.hidden = false; SND.play(win ? 'win' : 'lose'); const best = win ? onWin(S.turns) : 0;
     v.innerHTML = `<div class="v-in"><h2>${t(win ? u.won : u.lost)}</h2>${win ? `<p class="v-num"><span class="mf-num">${S.turns}</span> <small>${t(u.turns)} · ${t(u.best)} ${best}</small></p>` : ''}<p>${t(win ? u.wonText : u.lostText)}</p><p class="btns">${win ? `<a class="mf-btn is-hot" data-mf="tag" href="#bonds">${t(u.write)}</a><button class="mf-btn" data-mf="tag" data-again>${t(u.again)}</button>` : `<button class="mf-btn is-hot" data-mf="tag" data-again>${t(u.again)}</button><button class="mf-btn" data-mf="tag" data-leave>${t(u.leave)}</button>`}</p></div>`;
     MF.dress(v); $('[data-again]', v).onclick = start; if (!win) $('[data-leave]', v).onclick = leave; $('.mf-btn', v).focus({ preventScroll: true });
   }
   function gate() { el.classList.add('at-gate'); $('.gate', el).hidden = false; $('.verdict', el).hidden = true; $('.foe-art', el).innerHTML = ART.foe(DATA.foes[0].id, ''); }
-  function leave() { if (!open) return false; open = false; run++; SND.mood('calm'); gate(); return true; }
-  function start() { run++; open = true; el.classList.remove('at-gate'); $('.gate', el).hidden = true; $('.verdict', el).hidden = true; S = { hp: 100, turns: 0, edge: 1 }; SND.mood('fight'); $('.foe-art', el).getAnimations().forEach(a => a.cancel()); meet(0, run); $('[data-move]', el).focus({ preventScroll: true }); }
+  function leave() { if (!open) return false; open = false; run++; gate(); return true; }
+  function start() { run++; open = true; el.classList.remove('at-gate'); $('.gate', el).hidden = true; $('.verdict', el).hidden = true; S = { hp: 100, turns: 0, edge: 1 }; $('.foe-art', el).getAnimations().forEach(a => a.cancel()); meet(0, run); $('[data-move]', el).focus({ preventScroll: true }); }
   return {
     html, leave,
-    mount(root, tr, won, moved) { if (open) SND.mood('calm'); open = false; run++; el = root; t = tr; onWin = won; gate(); $('[data-fight]', el).onclick = () => { const a = FILM.find('trial'); scrollTo({ top: FILM.spot(a, a.rest), behavior: MF.still() ? 'instant' : 'smooth' }); SND.play('pick'); start(); }; MF.list($('.mf-list', el), { move: moved, pick: (_, r) => act($('button', r).dataset.move) }); },
+    mount(root, tr, won, moved) { open = false; run++; el = root; t = tr; onWin = won; gate(); $('[data-fight]', el).onclick = () => { const a = FILM.find('trial'); scrollTo({ top: FILM.spot(a, a.rest), behavior: MF.still() ? 'instant' : 'smooth' }); SND.play('pick'); start(); }; MF.list($('.mf-list', el), { move: moved, pick: (_, r) => act($('button', r).dataset.move) }); },
   };
 })();

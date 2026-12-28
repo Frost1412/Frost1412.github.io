@@ -15,7 +15,7 @@ In a hurry? The [one-page résumé](https://frost1412.github.io/#resume) has eve
 | Choose | Enter | A / Cross |
 | Open or close the menu, leave the fight | Esc | B / Circle, Start |
 | Settings, résumé (in the menu) | C, R | |
-| The site's own music on or off | M | |
+| Play or pause the music | M | |
 
 ## How it is made
 
@@ -32,7 +32,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no audio files: ope
 | `js/main.js` | loading, the bar, pause menu and radio, jumps by `#hash`, save file, keyboard and gamepad |
 | `js/trial.js` | the fight |
 | `js/art.js` | foes, the pixel world, and loading of pictures |
-| `js/audio.js` | sound effects and music, synthesised with Web Audio |
+| `js/audio.js` | sound effects, synthesised with Web Audio |
 | `js/mf.js`, `css/mf.css` | the paint: brush strokes, torn paper, fan menu, wipes |
 | `css/game.css` | where things stand in each scene |
 | `js/pics.js` | picture sizes and the tiny silhouettes shown while they load |
@@ -41,4 +41,4 @@ An element moves when it carries `data-t="in0 in1 out0 out1|from|to"`; the lette
 
 ## Credits
 
-The interface is inspired by role-playing game menus. It is a personal work, not affiliated with any game company, and hosts no game assets. The optional soundtrack in the radio is the official Spotify player for ATLUS's album; nothing is loaded from Spotify until you press its button. Fonts: [Chonburi](https://fonts.google.com/specimen/Chonburi) and [Noto Serif](https://fonts.google.com/noto/specimen/Noto+Serif), both under the SIL Open Font License.
+The interface is inspired by role-playing game menus. It is a personal work, not affiliated with any game company, and hosts no game assets. The optional music is one song, Hero's Awakening from ATLUS's Metaphor: ReFantazio Orchestral Album, played by YouTube's own player; nothing is loaded from YouTube before you press the note button.

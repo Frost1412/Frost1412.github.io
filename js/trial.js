@@ -72,6 +72,6 @@ const TRIAL = (() => {
   function start() { run++; open = true; el.classList.remove('at-gate'); $('.gate', el).hidden = true; $('.verdict', el).hidden = true; S = { hp: 100, turns: 0, edge: 1 }; SND.mood('fight'); $('.foe-art', el).getAnimations().forEach(a => a.cancel()); meet(0, run); $('[data-move]', el).focus({ preventScroll: true }); }
   return {
     html, leave,
-    mount(root, tr, won, moved) { if (open) SND.mood('calm'); open = false; run++; el = root; t = tr; onWin = won; gate(); $('[data-fight]', el).onclick = () => { el.scrollIntoView({ block: 'end', behavior: MF.still() ? 'instant' : 'smooth' }); SND.play('pick'); start(); }; MF.list($('.mf-list', el), { move: moved, pick: (_, r) => act($('button', r).dataset.move) }); },
+    mount(root, tr, won, moved) { if (open) SND.mood('calm'); open = false; run++; el = root; t = tr; onWin = won; gate(); $('[data-fight]', el).onclick = () => { const a = FILM.find('trial'); scrollTo({ top: FILM.spot(a, a.rest), behavior: MF.still() ? 'instant' : 'smooth' }); SND.play('pick'); start(); }; MF.list($('.mf-list', el), { move: moved, pick: (_, r) => act($('button', r).dataset.move) }); },
   };
 })();

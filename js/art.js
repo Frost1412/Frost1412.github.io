@@ -3,7 +3,7 @@ const ART = (() => {
   /* a picture that never shows half-loaded: its underpainting stays (see .pic in game.css) until the file is decoded, then dry brush strokes paint it in */
   const pic = (name, cls = '', alt = '') => { const [w, h, sil] = PICS[name]; return `<span class="pic ${cls}${sil ? ' is-cutout' : ''}" data-wait data-src="img/${name}.webp" style="aspect-ratio:${w}/${h}${sil ? `;--sil:url(${sil})` : ''}"><img alt="${alt}" width="${w}" height="${h}" decoding="async"></span>`; };
   const got = {}, fetchPic = src => (got[src] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(ok); i.onerror = () => { delete got[src]; no(src); }; i.src = src; }));
-  function load(root) { return Promise.all([...root.querySelectorAll('.pic[data-wait]')].map(e => { const src = e.dataset.src, warm = e._warm; if (warm) return warm; return e._warm = fetchPic(src).then(() => { e.firstElementChild.src = src; e.removeAttribute('data-wait'); if (e.offsetParent && !e.classList.contains('mf-ground')) MF.reveal(e, { ms: 420 }); }, () => { e._warm = 0; e.classList.add('is-lost'); }); })); }
+  function load(root) { return Promise.all([...root.querySelectorAll('.pic[data-wait]')].map(e => { const src = e.dataset.src, warm = e._warm; if (warm) return warm; return e._warm = fetchPic(src).then(() => { e.firstElementChild.src = src; e.removeAttribute('data-wait'); if (e.offsetParent && !e.closest('.off') && !e.classList.contains('mf-ground')) MF.reveal(e, { ms: 420 }); }, () => { e._warm = 0; e.classList.add('is-lost'); }); })); }
 
   const { oval, area, curve, ink, paint, noise } = MF, W = 1000, H = 760, INK = '#05080A', memo = {};
   const A = (P, c, o = '') => `<path d="${area(P)}" fill="${c}" ${o}/>`, pen = (P, width, o = {}) => `<path d="${ink(W, H, P, { width, ...o })}" fill="${o.color || INK}"/>`;
@@ -65,7 +65,7 @@ const ART = (() => {
       draw(); clearInterval(loop); if (!MF.still()) loop = setInterval(grow, 110); else { for (let i = 0; i < 260; i++) grow(1); draw(); }
     }
     function grow(silent) {
-      if (!cv.isConnected || (silent !== 1 && !cv.closest('.live'))) { if (!cv.isConnected) clearInterval(loop); return; }
+      if (!cv.isConnected || (silent !== 1 && cv.closest('.off'))) { if (!cv.isConnected) clearInterval(loop); return; }
       const many = goal - homes.length; for (let n = Math.min(90, many > 40 ? 90 : many * 2); n > 0 && homes.length && homes.length < goal; n--) settle();
       if (silent !== 1) draw();
     }
@@ -88,16 +88,5 @@ const ART = (() => {
     make(seed); return { next: () => make(Math.random() * 9e5 | 0), reach(p) { const g = 4 + Math.round(p * 416); if (g === goal) return; goal = g; if (homes.length > goal) { homes.length = goal; draw(); } else if (MF.still()) { for (let i = 0; i < 60; i++) grow(1); draw(); } } };
   }
 
-  /* the voice: brush bars that leave the mouth. [height, speed of change, roughness] for each of the eight emotions */
-  const MOOD = [[.34, .5, .1], [.22, .3, .05], [.7, .95, .2], [.32, .22, .12], [1, 1.25, .5], [.55, 1.7, .55], [.5, .7, .8], [.85, 2.2, .3]];
-  const voice = () => `<div class="voice">${pic('me-back', 'v-me')}<svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => { const x = 588 - i * 14.6, k = i % 3; return `<path style="transform-origin:0 150px" d="M${x} ${12 + k * 6}L${x + 7} ${9 + k * 4}L${x + 8} ${290 - k * 5}L${x + 1} ${286 - k * 3}Z" fill="${i % 3 ? '#F8F8F5' : 'var(--mf-accent)'}"/>`; }).join('')}</svg></div>`;
-  function speak(el, e) { const [amp, f, j] = MOOD[e]; el.querySelectorAll('path').forEach((p, i) => { const s = Math.abs(Math.sin(i * f * .55 + .6)) * (1 - j) + Math.abs(noise(i * 1.7, e, 5)) * 2 * j; p.style.transform = `scaleY(${Math.max(.03, amp * s * (i < 5 ? .35 + i * .13 : 1) * (1 - i * .008)).toFixed(3)})`; }); }
-
-  /* the figure and the five virtues */
-  function virtues(V, names, ranks) {
-    const X = 400, Y = 378, R = 232, at = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [X + Math.cos(a) * r, Y + Math.sin(a) * r]; }, poly = f => V.map((v, i) => at(i, f(v)).map(n => n.toFixed(1)).join()).join(' ');
-    const S = [[42, 2, 'start'], [0, -46, 'middle', -72], [42, 4, 'start'], [-42, 4, 'end'], [0, -46, 'middle', -72]];
-    return `<div class="virt"><svg viewBox="0 0 800 720" role="img" aria-label="${names.map((n, i) => `${n} ${V[i]}/5`).join(', ')}"><circle cx="${X}" cy="${Y}" r="${R}" class="hair"/>${[1, .6].map(k => `<polygon class="hair" points="${poly(() => 195 * k)}"/>`).join('')}${V.map((_, i) => `<path class="hair" d="M${X} ${Y}L${at(i, R).join(' ')}"/>`).join('')}<polygon class="val" points="${poly(v => 39 * v)}"/>${V.map((v, i) => { const [x, y] = at(i, R), s = S[i]; return `<g class="node" data-v="${i}"><circle cx="${x}" cy="${y - (i ? 0 : 50)}" r="28"/><text class="n" x="${x}" y="${y + 11 - (i ? 0 : 50)}" text-anchor="middle">${v}</text><text class="w" x="${x + s[0]}" y="${y + s[1] + (i ? 0 : -52) - (s[3] ? 24 : 0)}" text-anchor="${s[2]}">${names[i]}</text><text class="r" x="${x + s[0]}" y="${y + s[1] + 25 + (i ? 0 : -52) - (s[3] ? 24 : 0)}" text-anchor="${s[2]}">${ranks[i]}</text></g>`; }).join('')}</svg>${pic('me-stand', 'v-stand')}</div>`;
-  }
-  return { pic, load, fetchPic, foe, icon, world, voice, speak, virtues };
+  return { pic, load, fetchPic, foe, icon, world };
 })();

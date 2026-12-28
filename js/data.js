@@ -20,52 +20,69 @@ const DATA = (() => {
     { id: 'bonds', hue: '#37AC7B', word: ['Bonds', 'Kết nối'], sub: ['Say something', 'Nói gì đó đi'] },
   ];
 
-  /* the talk on the Journal screen */
-  const talk = {
-    hello: ['Per aspera ad astra: through hardships to the stars. You found my journal. Ask me anything.', 'Per aspera ad astra: vượt gian khó để tới những vì sao. Bạn vừa mở nhật ký của tôi. Cứ hỏi đi.'],
-    asks: [
-      { q: ['Who are you?', 'Bạn là ai?'], a: ['I’m Kaiser Kim, a master’s student at the University of Salento in Lecce, Italy. Before that, I studied at the Faculty of IT, Hanoi University.', 'Tôi là Kaiser Kim, học viên thạc sĩ ở Đại học Salento, thành phố Lecce, nước Ý. Trước đó tôi học khoa Công nghệ Thông tin, Đại học Hà Nội.'], stop: 1 },
-      { q: ['What do you make?', 'Bạn làm ra những gì?'], a: ['Study tools, a god game, a spending journal, an AI radio host. I like to carry a project the whole way: the model, the code, and the screen you touch.', 'Công cụ học tập, game đấng tạo hóa, sổ chi tiêu, đài phát thanh AI. Tôi thích đi trọn một dự án: từ mô hình, mã nguồn, tới màn hình bạn chạm vào.'], stop: 1 },
-      { q: ['What did you research?', 'Bạn nghiên cứu gì?'], a: ['Speech emotion recognition. Our student team at Hanoi University fine-tuned Wav2Vec2 to tell eight emotions apart from the voice alone.', 'Nhận diện cảm xúc qua giọng nói. Nhóm sinh viên chúng tôi ở Đại học Hà Nội đã tinh chỉnh Wav2Vec2 để phân biệt tám cảm xúc chỉ từ giọng nói.'], stop: 0 },
-      { q: ['Why is this a game?', 'Sao trang này lại là game?'], a: ['Because a list of links tells you what I did, and a game shows you how I work. There is a real fight in the Trial, if you want one.', 'Vì một danh sách liên kết chỉ kể tôi đã làm gì, còn một trò chơi cho bạn thấy tôi làm việc ra sao. Màn Thử thách có một trận đánh thật, nếu bạn muốn.'], stop: 1 },
+  /* the narration, scene by scene. *Words between stars* take the accent colour */
+  const film = {
+    role: ['I raise worlds out of code, and teach machines to listen to people.', 'Tôi dựng những thế giới bằng mã nguồn, và dạy cho cỗ máy biết lắng nghe con người.'],
+    begin: ['Raise the curtain', 'Kéo màn lên'], hint: ['Scroll to begin', 'Cuộn để bắt đầu'],
+    vow: ['A résumé can only tell you *what I did.* So I raised a *whole world* instead, for you to walk through and see *how I work.*', 'Một bản lý lịch chỉ kể được rằng tôi *đã làm gì.* Vậy nên tôi dựng hẳn *một thế giới,* để bạn tự mình bước vào, và thấy tôi *làm việc ra sao.*'],
+    km: ['kilometres, as the crow flies', 'cây số, tính theo đường chim bay'],
+    road: [
+      { big: ['Hanoi', 'Hà Nội'], head: ['Where the fire was lit', 'Nơi ngọn lửa được nhóm lên'], text: ['Faculty of Information Technology, Hanoi University. Programming, data structures, and a long war against bugs that refused to die.', 'Khoa Công nghệ Thông tin, Đại học Hà Nội. Những môn lập trình, cấu trúc dữ liệu, và cuộc chiến dài hơi với đám bọ không chịu chết.'], at: '21.03° N  105.85° E' },
+      { big: ['Eight voices', 'Tám sắc giọng'], head: ['Teaching a machine to hear sorrow', 'Dạy cho cỗ máy nghe ra nỗi buồn'], text: ['With research team No. 10, in 2026, we fine-tuned Wav2Vec2 until it could tell eight emotions apart from nothing but the sound of a voice.', 'Cùng nhóm nghiên cứu số 10, năm 2026, chúng tôi tinh chỉnh Wav2Vec2 cho tới khi nó phân biệt được tám cảm xúc mà chỉ cần nghe một giọng nói.'], at: 'Wav2Vec2 · RAVDESS' },
+      { big: ['Lecce', 'Lecce'], head: ['Under golden baroque stone', 'Dưới những phiến đá baroque vàng óng'], text: ['University of Salento, in the far south of Italy. Here I read for my master’s, and go on building: study tools, games, models, each one carried from the first idea to the screen under your hand.', 'Đại học Salento, tận cùng miền nam nước Ý. Ở đây tôi học thạc sĩ và vẫn không ngừng dựng xây: công cụ học tập, trò chơi, mô hình, món nào cũng đi trọn từ ý tưởng đầu tiên tới màn hình dưới tay bạn.'], at: '40.35° N  18.17° E' },
     ],
-    stops: [['FIT HANU', ['Hanoi, Viet Nam', 'Hà Nội, Việt Nam']], ['Università del Salento', ['Lecce, Italy', 'Lecce, nước Ý']]],
+    five: ['Five works, five worlds with laws of their own. Behind every door, the source lies open.', 'Năm công trình, năm thế giới mang luật lệ riêng. Sau mỗi cánh cửa, mã nguồn luôn để ngỏ.'],
+    isle: [
+      ['In the beginning there was sea, there was land, and *four small fires.*', 'Thuở đầu chỉ có biển, có đất, và *bốn đốm lửa nhỏ.*'],
+      ['Then they raised villages, married, traded, betrayed one another and *marched to war.* Nobody gave the order.', 'Rồi họ dựng làng, kết duyên, buôn bán, phản bội nhau và *kéo quân ra trận.* Chẳng cần ai ra lệnh.'],
+      ['Every face, every roof, every hammer blow and melody is *born from code.* Not one library was called.', 'Từng gương mặt, từng mái ngói, từng tiếng búa và giai điệu đều *sinh ra từ mã nguồn.* Không mượn một thư viện nào.'],
+      ['A day there lasts *108 seconds.* Night has fallen, and the village is still awake. It is waiting for its god.', 'Một ngày ở đó dài *108 giây.* Đêm đã xuống, mà ngôi làng vẫn thức. Nó đang đợi vị thần của mình.'],
+    ],
+    tale: {
+      codex: { one: ['A royal study, built for one master’s degree', 'Thư phòng hoàng gia, dựng riêng cho một kỳ học thạc sĩ'], text: ['Cast in a PDF, a stack of slides, a page of formulas. Gemini reads them all and distils the theory worth keeping, then sets up to fifty questions, each with its worked answer. The library itself rests on your own machine.', 'Thả vào đó một tập PDF, một chồng slide, một trang chi chít công thức. Gemini đọc hết, chắt ra phần lý thuyết đáng nhớ, rồi đặt tới năm mươi câu hỏi, câu nào cũng kèm lời giải. Còn kho sách thì nằm yên trên chính máy của bạn.'], num: ['questions, drawn from your own pages', 'câu hỏi, rút ra từ chính trang sách của bạn'] },
+      finance: { one: ['Sổ Ký Sự: a whole purse held by a single number', 'Sổ Ký Sự: giữ cả túi tiền bằng một con số'], text: ['Open it and see one number: what you can still spend today. The ledger minds the rest. It splits bills among friends, keeps several currencies, and catches Apple Pay payments from an iPhone through a Google Sheet you own. No signal? It keeps on writing. Made with Duo.', 'Mở ra là thấy ngay một con số: hôm nay còn tiêu được bao nhiêu. Phần còn lại cứ để cuốn sổ lo. Nó chia hóa đơn với bạn bè, giữ nhiều loại tiền, và đón giao dịch Apple Pay từ iPhone qua Google Sheet của chính bạn. Mất mạng ư? Nó vẫn chép tiếp. Làm cùng Duo.'], num: ['left to spend today (sample data)', 'còn được tiêu hôm nay (số liệu mẫu)'] },
+      vox: { one: ['The machine that hears what the words leave out', 'Cỗ máy nghe được điều mà câu chữ bỏ quên'], text: ['Wav2Vec2, tempered on 1,440 recordings by 24 actors, learned to part eight emotions by sound alone. Student research, 2026, Hanoi University.', 'Wav2Vec2, tôi luyện qua 1.440 bản ghi của 24 diễn viên, học cách tách bạch tám cảm xúc chỉ bằng âm thanh. Nghiên cứu khoa học sinh viên 2026, Đại học Hà Nội.'], num: ['The wave is an illustration, not a measurement', 'Sóng này là hình minh họa, không phải số đo'] },
+      maestro: { one: ['A radio station with an audience of one: you', 'Đài phát thanh chỉ có một thính giả: bạn'], text: ['It reads your listening history to learn your taste, lays out five songs, then lifts its voice to carry you from one to the next, in English or Vietnamese. Should the AI fall silent, more than thirty spare lines stand ready to hold the air.', 'Nó đọc lịch sử nghe để hiểu gu của bạn, xếp sẵn năm bài, rồi cất giọng dẫn bạn từ bài này sang bài kế, bằng tiếng Anh hoặc tiếng Việt. Lỡ khi AI im tiếng, hơn ba mươi câu dẫn dự phòng vẫn đứng chờ để giữ sóng.'], num: ['On air', 'Đang phát sóng'] },
+    },
+    lanes: ['The smaller paths', 'Những lối rẽ nhỏ'], lanesText: ['Where the hand was trained and the blade was tested.', 'Nơi luyện tay nghề và thử lửa lưỡi kiếm.'],
+    hearts: [
+      ['Writes the program itself, one function after another, until it can stand on its own feet.', 'Tự tay viết nên chương trình, từng hàm một, cho tới khi nó đứng vững trên đôi chân mình.'],
+      ['Teaches the machine to listen, and calls the signal out of a raw and restless wave.', 'Dạy cho cỗ máy biết lắng nghe, gọi tín hiệu hiện ra từ làn sóng thô còn đang cuộn xiết.'],
+      ['Takes an idea that lives only in the head, and forges it into something you can open.', 'Lấy một ý tưởng còn nằm trong đầu, rèn nó thành thứ bạn cầm lên và mở ra được.'],
+    ],
+    five5: ['Five virtues, scored by my own hand', 'Năm phẩm chất, tự tay chấm điểm'],
+    last: ['The road stops here. *The story does not.*', 'Con đường dừng lại ở đây. *Câu chuyện thì chưa.*'], lastText: ['An offer, a line of research, or one question about something you just saw: write, and I will answer.', 'Một công việc, một đề tài nghiên cứu, hay chỉ một câu hỏi về thứ bạn vừa thấy: cứ viết, tôi sẽ trả lời.'],
   };
 
   const quests = [
     {
-      id: 'rinascita', kind: ['Flagship', 'Chủ lực'], name: 'Re.Rinascita', lang: 'JavaScript', img: ['q-rinascita.webp', 'q-rinascita-2.webp'], demo: 'world',
+      id: 'rinascita', kind: ['Flagship', 'Chủ lực'], name: 'Re.Rinascita', lang: 'JavaScript', img: ['q-rinascita.webp', 'q-rinascita-2.webp'],
       one: ['A god game that runs in your browser.', 'Game đấng tạo hóa chạy ngay trong trình duyệt.'],
       text: ['Shape the land, plant forests, drop meteors. Four peoples do the rest: they build villages, marry, trade, betray each other and go to war. Every face, roof, hammer blow and melody is made by code.', 'Bạn nặn đất, gieo rừng, giáng thiên thạch. Bốn chủng tộc tự lo phần còn lại: dựng làng, kết duyên, buôn bán, phản bội và gây chiến. Từng gương mặt, mái ngói, tiếng búa và giai điệu đều do mã nguồn tạo ra.'],
-      facts: [['4', ['civilizations that live on their own', 'nền văn minh tự sống']], ['0', ['libraries, only JavaScript and Canvas', 'thư viện, chỉ JavaScript và Canvas']], ['108 s', ['for one day in their world', 'cho một ngày trong thế giới ấy']]],
       tech: ['JavaScript', 'HTML5 Canvas', 'Web Audio', 'GitHub Pages'], links: [[['Play it now', 'Chơi ngay'], 'https://frost1412.github.io/Re.Rinascita/'], [['Source', 'Mã nguồn'], GH + '/Re.Rinascita']],
     },
     {
-      id: 'codex', kind: ['Main', 'Chính'], name: 'Codex Regia', lang: 'Python', img: ['q-codex.webp', 'q-codex-2.webp'],
+      id: 'codex', kind: ['Main', 'Chính'], name: 'Codex Regia', lang: 'Python', img: ['q-codex.webp'],
       one: ['The study room I built for my master’s.', 'Thư phòng tôi dựng cho kỳ học thạc sĩ.'],
       text: ['Write lessons in Markdown and LaTeX, drop in your own PDFs and slides, then get tested. Gemini turns a file into theory notes and questions with worked answers. The library stays on your computer.', 'Soạn bài bằng Markdown và LaTeX, thả PDF hay slide của mình vào rồi tự khảo. Gemini biến tài liệu thành phần ôn lý thuyết và câu hỏi có lời giải. Kho bài nằm trên máy của bạn.'],
-      facts: [['1–50', ['questions in one review', 'câu hỏi cho một lần ôn']], ['PDF, DOCX', ['PPTX, XLSX and images can be read', 'PPTX, XLSX và ảnh đều đọc được']], ['Local', ['first: it runs on your machine', 'chạy ngay trên máy của bạn']]],
       tech: ['Python', 'Flask', 'JavaScript', 'MathJax', 'Gemini API'], links: [[['Source', 'Mã nguồn'], GH + '/Legacy_In_Lecce']],
     },
     {
-      id: 'finance', kind: ['Main', 'Chính'], name: 'Finance__sync', lang: 'Kotlin', img: ['q-finance.webp', 'q-finance-2.webp', 'q-finance-3.webp'], tall: 1,
+      id: 'finance', kind: ['Main', 'Chính'], name: 'Finance__sync', lang: 'Kotlin', img: ['q-finance.webp', 'q-finance-2.webp', 'q-finance-3.webp'],
       one: ['Sổ Ký Sự, a spending journal for Android.', 'Sổ Ký Sự, sổ chi tiêu cho Android.'],
       text: ['One number tells you what you can still spend today. It works offline, splits bills with friends, holds several currencies, and picks up Apple Pay payments from an iPhone through a Google Sheet you own. Made with Duo.', 'Một con số cho biết hôm nay còn tiêu được bao nhiêu. App chạy ngoại tuyến, chia hóa đơn với bạn bè, giữ nhiều loại tiền, và nhận giao dịch Apple Pay từ iPhone qua Google Sheet của chính bạn. Làm cùng Duo.'],
-      facts: [['Offline', ['first, no account needed', 'trước hết, không cần tài khoản']], ['0', ['servers to rent', 'máy chủ phải thuê']], ['2', ['complete interface styles', 'kiểu giao diện trọn vẹn']]],
       tech: ['Kotlin', 'Jetpack Compose', 'Material 3', 'Room', 'Apps Script'], links: [[['Download APK', 'Tải APK'], GH + '/finance__sync/releases/latest'], [['Source', 'Mã nguồn'], GH + '/finance__sync']],
     },
     {
-      id: 'vox', kind: ['Research', 'Nghiên cứu'], name: 'Vox Animae', lang: 'Python', img: [], demo: 'voice',
+      id: 'vox', kind: ['Research', 'Nghiên cứu'], name: 'Vox Animae', lang: 'Python', img: [],
       one: ['A model that hears emotion in a voice.', 'Mô hình nghe ra cảm xúc trong giọng nói.'],
       text: ['Wav2Vec2, fine-tuned on the RAVDESS recordings, with full evaluation scripts and a Streamlit demo that cuts long audio into overlapping chunks. Student research 2026, team No. 10, Faculty of IT, Hanoi University.', 'Wav2Vec2 tinh chỉnh trên bộ ghi âm RAVDESS, kèm bộ mã đánh giá đầy đủ và bản demo Streamlit biết cắt âm thanh dài thành các đoạn gối nhau. Nghiên cứu khoa học sinh viên 2026, nhóm 10, khoa CNTT, Đại học Hà Nội.'],
-      facts: [['8', ['emotions told apart', 'cảm xúc phân biệt được']], ['1,440', ['recordings in the dataset', 'bản ghi âm trong bộ dữ liệu']], ['24', ['actors’ voices', 'giọng diễn viên']]],
       tech: ['PyTorch', 'Transformers', 'Librosa', 'scikit-learn', 'Streamlit'], links: [[['Source', 'Mã nguồn'], GH + '/NCKH_2026_FITHANU']],
     },
     {
       id: 'maestro', kind: ['Main', 'Chính'], name: 'MaestroPulse', lang: 'Python', img: ['q-maestro.webp'],
       one: ['An AI host for a radio of one.', 'Người dẫn AI cho đài phát thanh một thính giả.'],
       text: ['It learns your taste from your listening history, picks the next five songs, then speaks one or two sentences that carry you from this song to the next, in English or Vietnamese.', 'Nó học gu nhạc từ lịch sử nghe của bạn, chọn năm bài kế tiếp, rồi nói một hai câu dẫn từ bài này sang bài sau, bằng tiếng Anh hoặc tiếng Việt.'],
-      facts: [['5', ['songs planned at a time', 'bài được chọn mỗi lượt']], ['2', ['languages on air', 'ngôn ngữ lên sóng']], ['30+', ['spare bridges if the AI is silent', 'câu dẫn dự phòng khi AI im tiếng']]],
       tech: ['Python', 'Flask', 'Gemini API', 'edge-tts', 'YouTube Music'], links: [[['Source', 'Mã nguồn'], GH + '/MaestroPulse']],
     },
   ];
@@ -103,28 +120,27 @@ const DATA = (() => {
 
   /* small interface words */
   const ui = {
-    start: ['Begin', 'Bắt đầu'], sheet: ['One-page résumé', 'Lý lịch một trang'], press: ['Scroll to travel. Esc opens the menu.', 'Cuộn xuống để đi tiếp. Esc để mở menu.'], menu: ['Menu', 'Menu'], chapters: ['Chapters', 'Các chương'], on: ['on', 'bật'], off: ['off', 'tắt'],
+    sheet: ['One-page résumé', 'Lý lịch một trang'], menu: ['Menu', 'Menu'], chapters: ['Chapters', 'Các chương'], on: ['on', 'bật'], off: ['off', 'tắt'],
     role: ['Master’s student, builder of study tools, games and models', 'Học viên thạc sĩ, làm công cụ học tập, trò chơi và mô hình AI'],
-    back: ['Back', 'Trở về'], open: ['Open', 'Mở'], enter: ['Enter', 'Vào màn'], config: ['Settings', 'Cài đặt'], choose: ['Choose', 'Chọn'], source: ['Source', 'Mã nguồn'], next: ['Next quest', 'Nhiệm vụ kế'], copy: ['Copy address', 'Chép địa chỉ'], copied: ['Address copied', 'Đã chép địa chỉ'],
+    back: ['Back', 'Trở về'], config: ['Settings', 'Cài đặt'], copy: ['Copy address', 'Chép địa chỉ'], copied: ['Address copied', 'Đã chép địa chỉ'],
     bond: ['Seen', 'Đã xem'],
-    main: ['Main quests', 'Nhiệm vụ chính'], sideq: ['Side quests', 'Nhiệm vụ phụ'], used: ['Used in', 'Đã dùng trong'], virtues: ['Virtues, out of 5', 'Phẩm chất, thang 5'],
-    askQuests: ['The five I would show you first', 'Năm dự án tôi muốn khoe trước'], askArch: ['Which role do you need?', 'Bạn cần vai nào?'], askBonds: ['Where should we talk?', 'Mình nói chuyện ở đâu?'], askJournal: ['What would you like to know?', 'Bạn muốn biết điều gì?'],
-    gate: ['Three foes: a bug, some noise and a deadline. Each one gives way to a different way of working. Choose a role, then press when the two rings meet.', 'Ba đối thủ: con bọ, tiếng ồn và hạn chót. Mỗi kẻ chỉ chịu thua một cách làm việc. Chọn một vai, rồi bấm khi hai vòng tròn chạm nhau.'], fight: ['Step into the ring', 'Vào trận'],
-    askTrial: ['Who should step forward?', 'Ai sẽ bước lên?'],
-    flag: [['Scroll, and they fill the island. Click to drop a meteor.', 'Cuộn để họ lan khắp đảo. Bấm để giáng thiên thạch.'], ['In the real game: Rivervale by day', 'Trong game thật: làng Rivervale ban ngày'], ['The same village after dark', 'Vẫn ngôi làng ấy, khi đêm xuống']], settled: ['settlements', 'nơi định cư'],
-    demoWorld: ['Click the land to drop a meteor', 'Bấm lên mặt đất để giáng thiên thạch'], newWorld: ['New world', 'Thế giới mới'], shots: ['Pictures', 'Hình ảnh'], shot: ['Picture', 'Ảnh'], tryIt: ['Try it', 'Chơi thử'], demoVoice: ['Pick an emotion. This wave is drawn, not measured.', 'Chọn một cảm xúc. Sóng này là hình vẽ, không phải số đo.'],
+    
+    gate: ['Three wardens hold this gate: a bug, a storm of noise and a deadline. Each one falls to a single way of working. Choose your role, and strike at the very moment the two rings meet.', 'Ba kẻ canh giữ cánh cổng này: con bọ, cơn bão tạp âm và hạn chót. Mỗi kẻ chỉ gục ngã trước đúng một cách làm việc. Hãy chọn vai, và ra đòn đúng khoảnh khắc hai vòng tròn chạm nhau.'], fight: ['Draw your blade', 'Rút kiếm'],
+    askTrial: ['Who should step forward?', 'Ai sẽ bước lên?'], settled: ['settlements', 'nơi định cư'],
+    demoWorld: ['Click the land to drop a meteor', 'Bấm lên mặt đất để giáng thiên thạch'], newWorld: ['New world', 'Thế giới mới'],
     emotions: [['Neutral', 'Bình thường'], ['Calm', 'Điềm tĩnh'], ['Happy', 'Vui'], ['Sad', 'Buồn'], ['Angry', 'Giận'], ['Fearful', 'Sợ'], ['Disgust', 'Ghê'], ['Surprised', 'Bất ngờ']],
     resolve: ['Resolve', 'Ý chí'], weakTo: ['Weak point', 'Điểm yếu'], unknown: ['unknown', 'chưa rõ'], aim: ['Press when the rings meet', 'Bấm khi hai vòng chạm nhau'], perfect: ['Perfect', 'Hoàn hảo'], good: ['Good', 'Tốt'], miss: ['Late', 'Lệch nhịp'], weak: ['Weak point!', 'Trúng điểm yếu!'],
     stunned: ['{foe} loses its turn.', '{foe} mất lượt.'], hits: ['{foe} strikes back: −{n} resolve.', '{foe} đánh trả: −{n} ý chí.'], sees: ['{foe} is weak to the {who}.', '{foe} sợ {who}.'], falls: ['{foe} falls. You catch your breath: +{n} resolve.', '{foe} gục ngã. Bạn lấy lại hơi: +{n} ý chí.'], appears: ['{foe} appears.', '{foe} xuất hiện.'],
     won: ['The road is clear', 'Đường đã thông'], wonText: ['Three problems, three ways to solve them. The next one could be yours.', 'Ba vấn đề, ba cách giải. Vấn đề tiếp theo có thể là của bạn.'], turns: ['turns', 'lượt'], best: ['Best', 'Kỷ lục'], again: ['Fight again', 'Đánh lại'], write: ['Write to me', 'Viết cho tôi'], lost: ['Out of resolve', 'Cạn ý chí'], lostText: ['It happens before every release. Try once more?', 'Trước mỗi lần ra mắt đều thế cả. Thử lại nhé?'], leave: ['Leave', 'Rời trận'],
     endText: ['“The end crowns the work.” Thank you for walking the whole road with me.', '“Kết thúc là vương miện của công việc.” Cảm ơn bạn đã đi cùng tôi hết chặng đường.'], endBack: ['Back to the start', 'Về lại đầu trang'],
-    lang: ['Language', 'Ngôn ngữ'], sound: ['Sound effects', 'Tiếng động'], music: ['Music', 'Nhạc nền'], still: ['Less motion', 'Giảm chuyển động'], forget: ['Erase my progress', 'Xóa tiến trình'], done: ['Done', 'Xong'], erased: ['Progress erased', 'Đã xóa tiến trình'], keys: ['Esc opens and closes the menu, M turns the music on and off. A gamepad works too.', 'Esc để mở và đóng menu, M để bật tắt nhạc. Tay cầm cũng dùng được.'],
-    print: ['Print or save as PDF', 'In hoặc lưu PDF'], play: ['Back to the portfolio', 'Về trang portfolio'], about: ['About', 'Giới thiệu'], projects: ['Projects', 'Dự án'], skills: ['Skills', 'Kỹ năng'], study: ['Education and research', 'Học vấn và nghiên cứu'], contact: ['Contact', 'Liên hệ'],
+    radio: ['Music', 'Âm nhạc'], own: ['The site’s own score', 'Nhạc nền của trang'], ost: ['Play the Metaphor: ReFantazio soundtrack', 'Phát nhạc Metaphor: ReFantazio'], ostNote: ['The official album by ATLUS, streamed by Spotify. Signed in, you hear whole songs; signed out, short previews.', 'Album chính thức của ATLUS, phát qua Spotify. Đăng nhập Spotify thì nghe trọn bài, chưa đăng nhập thì nghe đoạn trích.'], ostStop: ['Turn the soundtrack off', 'Tắt nhạc game'], shut: ['Close', 'Đóng'],
+    lang: ['Language', 'Ngôn ngữ'], sound: ['Sound effects', 'Tiếng động'], music: ['Music', 'Nhạc nền'], still: ['Less motion', 'Giảm chuyển động'], forget: ['Erase my progress', 'Xóa tiến trình'], done: ['Done', 'Xong'], erased: ['Progress erased', 'Đã xóa tiến trình'], keys: ['Esc opens and closes the menu, M turns the site’s music on and off. A gamepad works too.', 'Esc để mở và đóng menu, M để bật tắt nhạc nền. Tay cầm cũng dùng được.'],
+    print: ['Print or save as PDF', 'In hoặc lưu PDF'], play: ['Back to the portfolio', 'Về trang portfolio'], about: ['About', 'Giới thiệu'], projects: ['Projects', 'Dự án'], skills: ['Skills', 'Kỹ năng'], study: ['Education and research', 'Học vấn và nghiên cứu'], 
     study1: ['Master’s student, University of Salento, Lecce, Italy', 'Học viên thạc sĩ, Đại học Salento, Lecce, nước Ý'], study2: ['Faculty of Information Technology, Hanoi University (FIT HANU), Viet Nam', 'Khoa Công nghệ Thông tin, Đại học Hà Nội (FIT HANU), Việt Nam'], study3: ['Student research 2026: speech emotion recognition, team No. 10', 'Nghiên cứu khoa học sinh viên 2026: nhận diện cảm xúc giọng nói, nhóm 10'],
     bio: ['I’m a master’s student at the University of Salento. I build study tools, experiment with speech emotion recognition, and design things from models and games to a whole project.', 'Tôi là học viên thạc sĩ ở Đại học Salento. Tôi làm công cụ học tập, thử nghiệm nhận diện cảm xúc qua giọng nói, và thiết kế đủ thứ, từ mô hình, trò chơi đến trọn một dự án.'],
     credit: ['Interface inspired by role-playing game menus. A personal work, not affiliated with any game company.', 'Giao diện lấy cảm hứng từ menu game nhập vai. Tác phẩm cá nhân, không liên quan tới hãng game nào.'],
     ledger: { journal: [['Now in', 'Đang ở'], 'Lecce'], archetypes: [['Skills', 'Kỹ năng'], '16'], quests: [['Projects', 'Dự án'], '10'], trial: [['Foes', 'Đối thủ'], '3'], bonds: [['Ways to reach me', 'Cách liên lạc'], '4'] },
   };
 
-  return { me, menu, talk, quests, side, classes, virtues, foes, moves, ui };
+  return { me, menu, film, quests, side, classes, virtues, foes, moves, ui };
 })();

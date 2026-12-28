@@ -90,7 +90,7 @@
 
   /* ---------- hands: mouse, keys, gamepad ---------- */
   /* one song, played by YouTube's own player from ATLUS's release. Nothing is asked of YouTube before the first press; the player stays in sight while it plays */
-  const SONG = 'w_mPfQJLOw0', YT = 'https://www.youtube-nocookie.com', radio = $('#radio');
+  const SONG = 'sJGDdLDn7as', YT = 'https://www.youtube-nocookie.com', radio = $('#radio');
   const drawMusic = () => $('.bar-snd')?.setAttribute('aria-pressed', playing), tell = m => $('iframe', radio)?.contentWindow.postMessage(JSON.stringify({ id: 1, channel: 'widget', ...m }), YT);
   function drawRadio() {
     radio.setAttribute('aria-label', t(ui.radio)); if (!radio.firstChild) radio.innerHTML = '<div class="ra-top"></div><div class="ra-box"></div>';

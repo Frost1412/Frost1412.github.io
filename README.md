@@ -41,4 +41,4 @@ An element moves when it carries `data-t="in0 in1 out0 out1|from|to"`; the lette
 
 ## Credits
 
-The interface is inspired by role-playing game menus. It is a personal work, not affiliated with any game company, and hosts no game assets. The optional music is one song, Hero's Awakening from ATLUS's Metaphor: ReFantazio Orchestral Album, played by YouTube's own player; nothing is loaded from YouTube before you press the note button.
+The interface is inspired by role-playing game menus. It is a personal work, not affiliated with any game company, and hosts no game assets. The optional music is one song, Hero's Awakening from ATLUS's Metaphor: ReFantazio Original Soundtrack, played by YouTube's own player; nothing is loaded from YouTube before you press the note button.

@@ -1,12 +1,13 @@
 /* The game loop of the site: save file, screens, routing by #hash, one paint cursor, keyboard, wheel and gamepad. */
 (() => {
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)], { ui, me, quests, side, classes, menu, talk } = DATA, { pic } = ART;
-  const stage = $('#stage'), root = document.documentElement, ALL = ['journal', 'archetypes', 'quests', 'trial', 'calendar', 'bonds'];
+  const stage = $('#stage'), root = document.documentElement, ALL = ['journal', 'archetypes', 'quests', 'trial', 'bonds'];
   const save = { lang: /^vi/i.test(navigator.language) ? 'vi' : 'en', seen: [], fx: true, music: true, still: false, begun: false, best: 0, ended: false, at: 2 };
   try { Object.assign(save, JSON.parse(localStorage.getItem('kk-save') || '{}')); } catch { /* private window: play without a save */ }
+  save.seen = save.seen.filter(id => ALL.includes(id)); save.at = Math.min(save.at, menu.length - 1); // saves made when the menu was longer
   const keep = () => { try { localStorage.setItem('kk-save', JSON.stringify(save)); } catch { /* same */ } };
   const t = (v, o = {}) => (Array.isArray(v) ? v[save.lang === 'vi' ? 1 : 0] : v).replace(/\{(\w+)\}/g, (_, k) => o[k]);
-  let live = DATA.live, here = null, busy = false, ready = false, fan, world, month = 0;
+  let here = null, busy = false, ready = false, fan, world;
   const moved = () => { if (ready && !busy) SND.play('move'); };
 
   /* ---------- pieces ---------- */
@@ -53,9 +54,6 @@
     quest: () => screen('quest', '', '', word('quests').hue),
     trial: () => screen('trial', '', `${ground('trial')}${TRIAL.html(t)}${keys(['Esc', ui.leave, 'href="#menu"'])}`, word('trial').hue),
 
-    calendar: () => screen('calendar', '', `${ground('calendar')}${title(word('calendar').word)}${ask('askCal')}<div class="mf-main"><div><div class="c-head"><button class="mf-key" data-mf="tag" data-month="-1" aria-label="${t(ui.prevM)}"><kbd>←</kbd></button><h2 class="mf-caps"></h2><button class="mf-key" data-mf="tag" data-month="1" aria-label="${t(ui.nextM)}"><kbd>→</kbd></button></div><div class="mf-cal"></div><p class="c-foot"></p></div>
-      <aside class="mf-paper"><p class="c-day mf-num"></p><p class="c-what" aria-live="polite"></p><div class="c-bars" role="img"></div><dl class="c-stats"></dl></aside></div>${keys(BACK)}`, word('calendar').hue),
-
     bonds: () => screen('bonds', 'is-flip is-low', `${ground('bonds')}${title(word('bonds').word)}${ask('askBonds')}<i class="mf-divide" data-mf="slab"></i><i class="mf-ring b-circle" data-mf="ring" data-mf-opt='{"thick":20,"gaps":[[-120,16],[40,20]]}' aria-hidden="true"></i>${pic('portrait', 'b-me')}
       <div class="mf-main"><div><ul class="mf-list">${me.links.map(l => `<li class="mf-row mf-cell" data-mf="band"><a class="mf-name" href="${l.url}"${out(l.url)}>${l.name[0]}</a><span class="b-show">${l.show}</span><span class="mf-role">${t(l.role)}</span></li>`).join('')}</ul><p class="mf-note-box b-say"></p><p class="btns"><button class="mf-btn" data-mf="tag" data-copy>${t(ui.copy)}</button></p></div><div></div></div>${keys(BACK)}`, word('bonds').hue),
 
@@ -101,25 +99,8 @@
   /* ---------- journal ---------- */
   function answer(i) { const a = talk.asks[i], line = $('.j-say .mf-line'); let n = 0; $$('.stop').forEach((s, k) => s.classList.toggle('lit', k === a.stop)); $('.j-road').dataset.at = a.stop; const blip = setInterval(() => (n++ > 30 ? clearInterval(blip) : SND.play('talk')), 70); MF.say(line, t(a.a)).then(() => clearInterval(blip)); }
 
-  /* ---------- calendar ---------- */
-  const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, loc = () => (save.lang === 'vi' ? 'vi-VN' : 'en-GB');
-  function calendar(step = 0) {
-    const now = new Date(live.today + 'T12:00'), D = live.days, top = Math.max(...Object.values(D)); month = Math.max(-11, Math.min(0, month + step));
-    const first = new Date(now.getFullYear(), now.getMonth() + month, 1, 12), y = first.getFullYear(), m = first.getMonth(), size = new Date(y, m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7, el = $('#s-calendar'), cal = $('.mf-cal', el);
-    $('.c-head h2', el).textContent = first.toLocaleDateString(loc(), { month: 'long', year: 'numeric' }); $$('[data-month]', el).forEach(b => { b.disabled = b.dataset.month < 0 ? month <= -11 : month >= 0; });
-    const names = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i, 12).toLocaleDateString(loc(), { weekday: 'short' }));
-    cal.innerHTML = names.map(n => `<b>${n}</b>`).join('') + (lead ? `<span style="grid-column:span ${lead}"></span>` : '') + Array.from({ length: size }, (_, i) => { const k = iso(y, m, i + 1), n = D[k] || 0, lv = n ? Math.max(.22, Math.min(1, Math.log(n + 1) / Math.log(top + 1))) : 0; return `<button data-day="${k}" class="${k > live.today ? 'is-next' : n ? 'is-work' : 'is-past'}"${k === live.today ? ' aria-current="date"' : ''} style="--n:${lv.toFixed(2)}" aria-label="${i + 1}, ${n} ${t(ui.contributions)}">${i + 1}${n ? `<small>×${n}</small>` : ''}</button>`; }).join('');
-    const read = b => { $$('button', cal).forEach(x => x.setAttribute('aria-pressed', x === b)); const k = b.dataset.day, n = D[k] || 0, d = new Date(k + 'T12:00'); $('.c-day', el).innerHTML = `${d.getDate()}<small>${d.toLocaleDateString(loc(), { weekday: 'long' })}</small>`; $('.c-what', el).innerHTML = `<b class="mf-num">${n}</b> ${t(ui.contributions)}. ${t(k > live.today ? ui.todayIs : n === top ? ui.bestDay : n ? ui.worked : ui.quiet)}`; };
-    $$('button', cal).forEach((b, i, L) => { b.onclick = () => { SND.play('move'); read(b); }; b.onkeydown = e => { const s = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7 }[e.key]; if (s) { e.preventDefault(); e.stopPropagation(); const q = L[i + s]; if (q) { q.focus(); read(q); SND.play('move'); } } }; });
-    const worked = $$('.is-work', cal); read(worked[worked.length - 1] || $('button', cal));
-    const sums = Array.from({ length: 12 }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1, 12), k = iso(d.getFullYear(), d.getMonth(), 1).slice(0, 7); return [d.toLocaleDateString(loc(), { month: 'narrow' }), Object.entries(D).reduce((s, [q, n]) => s + (q.startsWith(k) ? n : 0), 0), i === 11 + month]; }), mx = Math.max(...sums.map(s => s[1]));
-    $('.c-bars', el).innerHTML = sums.map(([n, v, on]) => `<i style="--v:${v ? Math.max(.05, Math.sqrt(v / mx)).toFixed(3) : 0}"${on ? ' data-on' : ''}><b>${v || ''}</b><u>${save.lang === 'vi' ? n.replace(/\D/g, '') || n : n}</u></i>`).join(''); $('.c-bars', el).setAttribute('aria-label', sums.map(s => s[1]).join(', '));
-    $('.c-stats', el).innerHTML = [[ui.year, live.contributions], [ui.streak, `${live.longest_streak} ${t(ui.days)}`], [ui.repos, live.repositories], [ui.tongues, live.languages.slice(0, 3).map(l => l[0]).join(', ')]].map(([a, b]) => `<div><dt>${t(a)}</dt><dd>${b}</dd></div>`).join('');
-    $('.c-foot', el).textContent = t(ui.updated, { d: now.toLocaleDateString(loc()) }); $$('.mf-key', el).forEach(MF.shape);
-  }
-
   /* ---------- menu ---------- */
-  function ledger() { const m = menu[save.at], [k, v] = ui.ledger[m.id], row = $('#s-menu .mf-ledger div'); $('dt', row).textContent = t(k); $('dd', row).textContent = m.id === 'calendar' ? live.contributions : v; $('#s-menu .m-face').style.setProperty('--turn', `${(save.at - 2) * 1.1}deg`); }
+  function ledger() { const m = menu[save.at], [k, v] = ui.ledger[m.id], row = $('#s-menu .mf-ledger div'); $('dt', row).textContent = t(k); $('dd', row).textContent = v; $('#s-menu .m-face').style.setProperty('--turn', `${(save.at - 2) * 1.1}deg`); }
 
   /* ---------- wiring, run once per language ---------- */
   function mount() {
@@ -130,7 +111,6 @@
     MF.tabs($('#s-quests .mf-tabs'), { change: i => { sideOn = i === 1; const on = $$(`${i ? '#q-side' : '#q-main'} .mf-row`).findIndex(r => r.hasAttribute('data-on')); (i ? lookSide : look)(Math.max(0, on)); moved(); } });
     list($('#s-bonds .mf-list'), { move: i => { const l = me.links[i]; $('.b-say').textContent = t(l.say); } });
     TRIAL.mount($('#s-trial'), t, n => { save.best = Math.min(save.best || 99, n); visit('trial'); return save.best; }, moved);
-    calendar(); $$('[data-month]').forEach(b => { b.onclick = () => { SND.play('move'); calendar(+b.dataset.month); }; });
     fan = MF.fan($('#s-menu .mf-fan'), { scope: $('#s-menu') }); $('#s-menu .mf-fan').addEventListener('mf-select', e => { save.at = e.detail.index; keep(); moved(); ledger(); }); ledger(); MF.tone($('#s-menu'), menu[save.at].hue);
     let last = 0; $('#s-menu').addEventListener('wheel', e => { if (Math.abs(e.deltaY) < 8 || e.timeStamp - last < 150) return; last = e.timeStamp; $$('#s-menu .mf-fan a')[(save.at + (e.deltaY > 0 ? 1 : ALL.length - 1)) % ALL.length].focus({ preventScroll: true }); }, { passive: true });
     ready = true;
@@ -144,7 +124,7 @@
 
   /* ---------- moving between screens ---------- */
   const parse = () => { const [id, arg] = location.hash.slice(1).split('/'); return [build[id] ? id : 'title', arg]; };
-  const aimFocus = s => (s.id === 's-menu' ? $$('.mf-fan a', s)[fan.index] : $('.mf-list:not([hidden] *) [data-on] :is(a,button), .mf-choose [data-on] :is(a,button), .mf-cal [aria-pressed=true]', s) || $('.btns .mf-btn', s) || $('a,button', s));
+  const aimFocus = s => (s.id === 's-menu' ? $$('.mf-fan a', s)[fan.index] : $('.mf-list:not([hidden] *) [data-on] :is(a,button), .mf-choose [data-on] :is(a,button)', s) || $('.btns .mf-btn', s) || $('a,button', s));
   async function route() {
     if (busy) return; let [id, arg] = parse();
     if (id === 'menu' && !save.ended && save.seen.length === ALL.length) { save.ended = true; keep(); history.replaceState(null, '', '#end'); id = 'end'; }
@@ -202,7 +182,6 @@
     const step = () => { el.style.setProperty('--p', ++n / need.length); el.setAttribute('aria-valuenow', Math.round(100 * n / need.length)); }; need.forEach(p => p.then(step, step));
     await Promise.race([Promise.allSettled(need), new Promise(f => setTimeout(f, 8000))]); await route(); fan.relay();
     el.classList.add('is-gone'); setTimeout(() => el.remove(), 500); root.classList.add('is-open');
-    fetch(DATA.liveURL).then(r => (r.ok ? r.json() : Promise.reject())).then(d => { if (d.days && d.today) { live = d; calendar(); ledger(); } }).catch(() => { /* offline: the snapshot stays */ });
     // the other screens fetch their pictures quietly, one screen after another
     (window.requestIdleCallback || setTimeout)(async () => { for (const s of $$('.mf-screen')) await ART.load(s); for (const q of quests) for (const f of q.img) await ART.fetchPic('img/' + f).catch(() => {}); for (const f of DATA.foes) { ART.foe(f.id, ''); await new Promise(r => setTimeout(r, 60)); } });
   }

@@ -17,7 +17,6 @@ const DATA = (() => {
     { id: 'archetypes', hue: '#DD409E', word: ['Archetypes', 'Nguyên mẫu'], sub: ['What I fight with', 'Tôi chiến đấu bằng gì'] },
     { id: 'quests', hue: '#F4224A', word: ['Quests', 'Nhiệm vụ'], sub: ['What I have built', 'Những thứ đã làm ra'] },
     { id: 'trial', hue: '#FB5500', word: ['Trial', 'Thử thách'], sub: ['Fight beside me', 'Đánh cùng tôi một trận'] },
-    { id: 'calendar', hue: '#E3A900', word: ['Calendar', 'Lịch'], sub: ['Days that were worked', 'Những ngày có làm'] },
     { id: 'bonds', hue: '#37AC7B', word: ['Bonds', 'Kết nối'], sub: ['Say something', 'Nói gì đó đi'] },
   ];
 
@@ -109,11 +108,9 @@ const DATA = (() => {
     back: ['Back', 'Trở về'], open: ['Open', 'Mở'], enter: ['Enter', 'Vào màn'], config: ['Settings', 'Cài đặt'], choose: ['Choose', 'Chọn'], source: ['Source', 'Mã nguồn'], next: ['Next quest', 'Nhiệm vụ kế'], copy: ['Copy address', 'Chép địa chỉ'], copied: ['Address copied', 'Đã chép địa chỉ'],
     bond: ['Bond', 'Gắn kết'], bondUp: ['Our bond has grown: {n} of {all}', 'Mối gắn kết sâu thêm: {n} trên {all}'],
     main: ['Main quests', 'Nhiệm vụ chính'], sideq: ['Side quests', 'Nhiệm vụ phụ'], used: ['Used in', 'Đã dùng trong'], virtues: ['Virtues, out of 5', 'Phẩm chất, thang 5'],
-    askQuests: ['Which one do you want to open?', 'Bạn muốn mở dự án nào?'], askArch: ['Which role do you need?', 'Bạn cần vai nào?'], askCal: ['When did I last sit down to code?', 'Lần gần nhất tôi ngồi viết mã là khi nào?'], askBonds: ['Where should we talk?', 'Mình nói chuyện ở đâu?'], askJournal: ['What would you like to know?', 'Bạn muốn biết điều gì?'], askTrial: ['Who should step forward?', 'Ai sẽ bước lên?'],
+    askQuests: ['Which one do you want to open?', 'Bạn muốn mở dự án nào?'], askArch: ['Which role do you need?', 'Bạn cần vai nào?'], askBonds: ['Where should we talk?', 'Mình nói chuyện ở đâu?'], askJournal: ['What would you like to know?', 'Bạn muốn biết điều gì?'], askTrial: ['Who should step forward?', 'Ai sẽ bước lên?'],
     demoWorld: ['Click the land to drop a meteor', 'Bấm lên mặt đất để giáng thiên thạch'], newWorld: ['New world', 'Thế giới mới'], shots: ['Pictures', 'Hình ảnh'], shot: ['Picture', 'Ảnh'], tryIt: ['Try it', 'Chơi thử'], demoVoice: ['Pick an emotion. This wave is drawn, not measured.', 'Chọn một cảm xúc. Sóng này là hình vẽ, không phải số đo.'],
     emotions: [['Neutral', 'Bình thường'], ['Calm', 'Điềm tĩnh'], ['Happy', 'Vui'], ['Sad', 'Buồn'], ['Angry', 'Giận'], ['Fearful', 'Sợ'], ['Disgust', 'Ghê'], ['Surprised', 'Bất ngờ']],
-    contributions: ['contributions', 'đóng góp'], quiet: ['A quiet day.', 'Một ngày yên tĩnh.'], worked: ['A day with work in it.', 'Một ngày có làm việc.'], bestDay: ['The busiest day of the year.', 'Ngày bận nhất trong năm.'], todayIs: ['Not here yet.', 'Ngày này chưa tới.'],
-    year: ['Past year', 'Một năm qua'], streak: ['Longest streak', 'Chuỗi dài nhất'], repos: ['Repositories', 'Kho mã'], tongues: ['Languages', 'Ngôn ngữ'], days: ['days', 'ngày'], prevM: ['Earlier month', 'Tháng trước'], nextM: ['Later month', 'Tháng sau'], updated: ['GitHub data as of {d}', 'Số liệu GitHub ngày {d}'],
     resolve: ['Resolve', 'Ý chí'], weakTo: ['Weak point', 'Điểm yếu'], unknown: ['unknown', 'chưa rõ'], aim: ['Press when the rings meet', 'Bấm khi hai vòng chạm nhau'], perfect: ['Perfect', 'Hoàn hảo'], good: ['Good', 'Tốt'], miss: ['Late', 'Lệch nhịp'], weak: ['Weak point!', 'Trúng điểm yếu!'],
     stunned: ['{foe} loses its turn.', '{foe} mất lượt.'], hits: ['{foe} strikes back: −{n} resolve.', '{foe} đánh trả: −{n} ý chí.'], sees: ['{foe} is weak to the {who}.', '{foe} sợ {who}.'], falls: ['{foe} falls. You catch your breath: +{n} resolve.', '{foe} gục ngã. Bạn lấy lại hơi: +{n} ý chí.'], appears: ['{foe} appears.', '{foe} xuất hiện.'],
     won: ['The road is clear', 'Đường đã thông'], wonText: ['Three problems, three ways to solve them. The next one could be yours.', 'Ba vấn đề, ba cách giải. Vấn đề tiếp theo có thể là của bạn.'], turns: ['turns', 'lượt'], best: ['Best', 'Kỷ lục'], again: ['Fight again', 'Đánh lại'], write: ['Write to me', 'Viết cho tôi'], lost: ['Out of resolve', 'Cạn ý chí'], lostText: ['It happens before every release. Try once more?', 'Trước mỗi lần ra mắt đều thế cả. Thử lại nhé?'], leave: ['Leave', 'Rời trận'],
@@ -123,12 +120,8 @@ const DATA = (() => {
     study1: ['Master’s student, University of Salento, Lecce, Italy', 'Học viên thạc sĩ, Đại học Salento, Lecce, nước Ý'], study2: ['Faculty of Information Technology, Hanoi University (FIT HANU), Viet Nam', 'Khoa Công nghệ Thông tin, Đại học Hà Nội (FIT HANU), Việt Nam'], study3: ['Student research 2026: speech emotion recognition, team No. 10', 'Nghiên cứu khoa học sinh viên 2026: nhận diện cảm xúc giọng nói, nhóm 10'],
     bio: ['I’m a master’s student at the University of Salento. I build study tools, experiment with speech emotion recognition, and design things from models and games to a whole project.', 'Tôi là học viên thạc sĩ ở Đại học Salento. Tôi làm công cụ học tập, thử nghiệm nhận diện cảm xúc qua giọng nói, và thiết kế đủ thứ, từ mô hình, trò chơi đến trọn một dự án.'],
     credit: ['Interface inspired by role-playing game menus. A personal work, not affiliated with any game company.', 'Giao diện lấy cảm hứng từ menu game nhập vai. Tác phẩm cá nhân, không liên quan tới hãng game nào.'],
-    ledger: { journal: [['Now in', 'Đang ở'], 'Lecce'], archetypes: [['Skills', 'Kỹ năng'], '16'], quests: [['Projects', 'Dự án'], '10'], trial: [['Foes', 'Đối thủ'], '3'], calendar: [['This year', 'Năm nay'], '?'], bonds: [['Ways to reach me', 'Cách liên lạc'], '4'] },
+    ledger: { journal: [['Now in', 'Đang ở'], 'Lecce'], archetypes: [['Skills', 'Kỹ năng'], '16'], quests: [['Projects', 'Dự án'], '10'], trial: [['Foes', 'Đối thủ'], '3'], bonds: [['Ways to reach me', 'Cách liên lạc'], '4'] },
   };
 
-  /* a snapshot, shown until the live numbers arrive */
-  const live = { today: '2026-12-28', repositories: 17, stars: 27, followers: 6, contributions: 413, streak: 18, longest_streak: 18, languages: [['JavaScript', 49.9], ['Kotlin', 25.9], ['CSS', 7.1], ['Python', 7.0]],
-    days: { '2026-04-06': 2, '2026-05-12': 1, '2026-05-24': 6, '2026-06-08': 2, '2026-06-22': 3, '2026-06-24': 2, '2026-06-29': 1, '2026-12-10': 27, '2026-12-11': 39, '2026-12-12': 72, '2026-12-13': 32, '2026-12-14': 7, '2026-12-15': 4, '2026-12-16': 19, '2026-12-17': 12, '2026-12-18': 10, '2026-12-19': 2, '2026-12-20': 8, '2026-12-21': 17, '2026-12-22': 7, '2026-12-23': 37, '2026-12-24': 12, '2026-12-25': 41, '2026-12-26': 39, '2026-12-27': 11 } };
-  const liveURL = 'https://raw.githubusercontent.com/Frost1412/Frost1412/main/preview/source/mf/live.json';
-  return { me, menu, talk, quests, side, classes, virtues, foes, moves, ui, live, liveURL };
+  return { me, menu, talk, quests, side, classes, virtues, foes, moves, ui };
 })();

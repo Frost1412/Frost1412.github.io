@@ -1,7 +1,6 @@
 /* size of every picture, and a tiny silhouette for each cut-out: the underpainting shown until the picture itself has arrived */
 const PICS = {"bg-archetypes": [1600, 900],
   "bg-bonds": [1600, 900],
-  "bg-calendar": [1600, 900],
   "bg-journal": [1600, 900],
   "bg-menu-tall": [900, 1500],
   "bg-menu": [1600, 900],

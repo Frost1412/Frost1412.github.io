@@ -2,7 +2,7 @@
 
 **[frost1412.github.io](https://frost1412.github.io/)**
 
-A personal site built like a role-playing game: a title screen, a fan-shaped main menu, a journal you talk to, a quest log of real projects, a turn-based fight, a calendar of GitHub activity and an ending. English and Vietnamese.
+A personal site built like a role-playing game: a title screen, a fan-shaped main menu, a journal you talk to, a quest log of real projects, a turn-based fight and an ending. English and Vietnamese.
 
 In a hurry? The [one-page résumé](https://frost1412.github.io/#resume) has everything on one sheet, ready to print.
 
@@ -33,7 +33,6 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no audio files: ope
 
 To add a project, add one entry to `quests` in `js/data.js` and its picture to `img/`, then list the picture's size in `js/pics.js`.
 
-The calendar reads the numbers published by my [profile repository](https://github.com/Frost1412/Frost1412); if they can't be reached, a saved snapshot is shown.
 
 ## Credits
 

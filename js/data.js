@@ -108,9 +108,9 @@ const DATA = (() => {
   const virtues = [[['Wisdom', 'Trí tuệ'], 'AI / ML', 5], [['Imagination', 'Tưởng tượng'], 'Game', 5], [['Courage', 'Can đảm'], 'Web', 4], [['Eloquence', 'Biểu đạt'], 'UI', 5], [['Tolerance', 'Bền bỉ'], 'DSA', 4]];
 
   const foes = [
-    { id: 'bug', name: ['The Bug', 'Con Bọ'], hp: 60, weak: 'scholar', hit: 13, line: ['It worked yesterday. Nobody touched anything.', 'Hôm qua vẫn chạy. Không ai đụng gì cả.'] },
-    { id: 'noise', name: ['The Noise', 'Tạp Âm'], hp: 80, weak: 'mage', hit: 16, line: ['A thousand voices, and not one of them clear.', 'Ngàn giọng nói, không giọng nào rõ lời.'] },
-    { id: 'deadline', name: ['The Deadline', 'Hạn Chót'], hp: 100, weak: 'artificer', hit: 20, line: ['It has been getting closer this whole time.', 'Nãy giờ nó vẫn đang tới gần.'] },
+    { id: 'bug', name: ['The Bug', 'Con Bọ'], hp: 90, weak: 'scholar', hit: 18, line: ['It worked yesterday. Nobody touched anything.', 'Hôm qua vẫn chạy. Không ai đụng gì cả.'] },
+    { id: 'noise', name: ['The Noise', 'Tạp Âm'], hp: 120, weak: 'mage', hit: 23, line: ['A thousand voices, and not one of them clear.', 'Ngàn giọng nói, không giọng nào rõ lời.'] },
+    { id: 'deadline', name: ['The Deadline', 'Hạn Chót'], hp: 150, weak: 'artificer', hit: 28, line: ['It has been getting closer this whole time.', 'Nãy giờ nó vẫn đang tới gần.'] },
   ];
   const moves = {
     scholar: { word: ['Scholar', 'Học Giả'], act: ['Refactor', 'Viết lại mã'], did: ['Clean code, one function at a time.', 'Mã sạch, từng hàm một.'] },
@@ -126,11 +126,12 @@ const DATA = (() => {
     back: ['Back', 'Trở về'], config: ['Settings', 'Cài đặt'], copy: ['Copy address', 'Chép địa chỉ'], copied: ['Address copied', 'Đã chép địa chỉ'],
     bond: ['Seen', 'Đã xem'],
     
-    gate: ['Three wardens hold this gate: a bug, a storm of noise and a deadline. Each one falls to a single way of working. Choose your role, and strike at the very moment the two rings meet.', 'Ba kẻ canh giữ cánh cổng này: con bọ, cơn bão tạp âm và hạn chót. Mỗi kẻ chỉ gục ngã trước đúng một cách làm việc. Hãy chọn vai, và ra đòn đúng khoảnh khắc hai vòng tròn chạm nhau.'], fight: ['Draw your blade', 'Rút kiếm'],
+    gate: ['Three wardens hold this gate: a bug, a storm of noise and a deadline. Each one falls to a single way of working. Choose your role, strike the moment the two rings meet, and guard on the same beat.', 'Ba kẻ canh giữ cánh cổng này: con bọ, cơn bão tạp âm và hạn chót. Mỗi kẻ chỉ gục ngã trước đúng một cách làm việc. Hãy chọn vai, ra đòn đúng lúc hai vòng tròn chạm nhau, rồi đỡ đòn cũng theo nhịp ấy.'], fight: ['Draw your blade', 'Rút kiếm'],
     askTrial: ['Who should step forward?', 'Ai sẽ bước lên?'], settled: ['settlements', 'nơi định cư'],
     demoWorld: ['Click the land to drop a meteor', 'Bấm lên mặt đất để giáng thiên thạch'], newWorld: ['New world', 'Thế giới mới'],
     emotions: [['Neutral', 'Bình thường'], ['Calm', 'Điềm tĩnh'], ['Happy', 'Vui'], ['Sad', 'Buồn'], ['Angry', 'Giận'], ['Fearful', 'Sợ'], ['Disgust', 'Ghê'], ['Surprised', 'Bất ngờ']],
     resolve: ['Resolve', 'Ý chí'], weakTo: ['Weak point', 'Điểm yếu'], unknown: ['unknown', 'chưa rõ'], aim: ['Press when the rings meet', 'Bấm khi hai vòng chạm nhau'], perfect: ['Perfect', 'Hoàn hảo'], good: ['Good', 'Tốt'], miss: ['Late', 'Lệch nhịp'], weak: ['Weak point!', 'Trúng điểm yếu!'],
+    focus: ['Focus', 'Dồn lực'], fuse: ['Three as one', 'Ba vai hợp nhất'], tell: ['{foe} gathers its strength. Press when the rings meet to guard.', '{foe} đang lấy đà. Bấm khi hai vòng chạm nhau để đỡ.'], half: ['You guarded half of it.', 'Bạn đã đỡ được một nửa.'], parry: ['Parried!', 'Đỡ trọn!'], parried: ['Not a scratch. Your focus rises.', 'Không một vết xước. Bạn dồn thêm một nấc lực.'], fell: ['{foe} falls.', '{foe} gục ngã.'], rank: ['Rank', 'Hạng'],
     stunned: ['{foe} loses its turn.', '{foe} mất lượt.'], hits: ['{foe} strikes back: −{n} resolve.', '{foe} đánh trả: −{n} ý chí.'], sees: ['{foe} is weak to the {who}.', '{foe} sợ {who}.'], falls: ['{foe} falls. You catch your breath: +{n} resolve.', '{foe} gục ngã. Bạn lấy lại hơi: +{n} ý chí.'], appears: ['{foe} appears.', '{foe} xuất hiện.'],
     won: ['The road is clear', 'Đường đã thông'], wonText: ['Three problems, three ways to solve them. The next one could be yours.', 'Ba vấn đề, ba cách giải. Vấn đề tiếp theo có thể là của bạn.'], turns: ['turns', 'lượt'], best: ['Best', 'Kỷ lục'], again: ['Fight again', 'Đánh lại'], write: ['Write to me', 'Viết cho tôi'], lost: ['Out of resolve', 'Cạn ý chí'], lostText: ['It happens before every release. Try once more?', 'Trước mỗi lần ra mắt đều thế cả. Thử lại nhé?'], leave: ['Leave', 'Rời trận'],
     endText: ['“The end crowns the work.” Thank you for walking the whole road with me.', '“Kết thúc là vương miện của công việc.” Cảm ơn bạn đã đi cùng tôi hết chặng đường.'], endBack: ['Back to the start', 'Về lại đầu trang'],

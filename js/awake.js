@@ -53,5 +53,5 @@ const AWAKE = (() => {
       },
     };
   }
-  return { echoes, self, dial, make, get on() { return on(); } };
+  return { shape: SIL, echoes, self, dial, make, get on() { return on(); } };
 })();

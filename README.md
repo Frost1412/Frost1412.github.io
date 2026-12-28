@@ -28,10 +28,13 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no libraries: open 
 | `js/film.js` | the projector: turns scroll into the progress of each pinned scene |
 | `js/burst.js` | the explosion of the opening scene |
 | `js/awake.js` | something behind the portrait |
+| `js/paint.js` | the painted set behind each scene |
 | `js/sky.js` | the living painting (WebGL) and the drifting chips of paint |
 | `js/main.js` | loading, the bar, pause menu, jumps by `#hash`, save file, keyboard and gamepad |
-| `js/trial.js` | the fight |
-| `js/art.js` | foes, the pixel world, and loading of pictures |
+| `js/trial.js` | the fight: rules and flow |
+| `js/clash.js` | the fight: slashes, sigils, sparks |
+| `js/foes.js` | the three foes, drawn by code |
+| `js/art.js` | icons, the pixel world, and loading of pictures |
 | `js/audio.js` | sound effects, synthesised with Web Audio, and the looping music |
 | `tools/per-aspera.mjs` | the score and the instruments of the music, rendered to `audio/per-aspera.m4a` |
 | `js/mf.js`, `css/mf.css` | the paint: brush strokes, torn paper, fan menu, wipes |

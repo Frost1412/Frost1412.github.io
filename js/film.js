@@ -23,10 +23,10 @@ const FILM = (() => {
   /* ---------- playing ---------- */
   const read = s => { const o = {}; s.replace(/([a-zA-Z])(-?[\d.]+)/g, (_, a, v) => { o[a] = +v; }); return o; };
   function load(stage, plays, told) {
-    heard = told; acts = [...stage.children].map(el => ({ el, pin: el.firstElementChild, id: el.dataset.id, chap: el.dataset.chap, rest: +el.dataset.rest, tones: el.dataset.tones.split(' ').map(SKY.rgb), p: -1, shown: null, play: plays[el.dataset.id]?.(el.firstElementChild), set: [...el.querySelectorAll('[data-t]')].map(e => { const [w, f, o] = e.dataset.t.split('|'), [a, b, c = 9, d = 9] = w.split(' ').map(Number); return { e, a, b, c, d, F: read(f), O: read(o), z: +e.dataset.z || 0, css: '', op: '', cut: '' }; }) }));
+    heard = told; acts = [...stage.children].map(el => ({ el, pin: el.firstElementChild, id: el.dataset.id, chap: el.dataset.chap, rest: +el.dataset.rest, tones: el.dataset.tones.split(' ').map(SKY.rgb), light: PAINT.light(el.dataset.id), p: -1, shown: null, play: plays[el.dataset.id]?.(el.firstElementChild), set: [...el.querySelectorAll('[data-t]')].map(e => { const [w, f, o] = e.dataset.t.split('|'), [a, b, c = 9, d = 9] = w.split(' ').map(Number); return { e, a, b, c, d, F: read(f), O: read(o), z: +e.dataset.z || 0, css: '', op: '', cut: '' }; }) }));
     now = null; measure();
   }
-  function measure() { W = document.documentElement.clientWidth; H = acts[0]?.pin.offsetHeight || innerHeight; for (const a of acts) { a.top = a.el.offsetTop; a.len = a.el.offsetHeight - H; a.lead = a === acts[0] ? 0 : LEAD * H; a.play?.size?.(W, H); } SKY.size(); }
+  function measure() { W = document.documentElement.clientWidth; H = acts[0]?.pin.offsetHeight || innerHeight; for (const a of acts) { a.top = a.el.offsetTop; a.len = a.el.offsetHeight - H; a.lead = a === acts[0] ? 0 : LEAD * H; a.play?.size?.(W, H); } SKY.size(); PAINT.size(W, H); }
   const raw = a => (scrollY - a.top + a.lead) / (a.len + a.lead), spot = (a, p) => Math.max(0, a.top - a.lead + p * (a.len + a.lead));
   const find = id => acts.find(a => a.id === id);
 
@@ -42,18 +42,18 @@ const FILM = (() => {
   function frame(ts) {
     if (!on) return; requestAnimationFrame(frame); const dt = Math.min(.1, (ts - last) / 1000 || .016), still = MF.still(); last = ts; t += dt;
     const y = scrollY; vel = mix(vel, (y - was) / H, .22); was = y; mx = mix(mx, tx, 1 - Math.exp(-dt * 4)); my = mix(my, ty, 1 - Math.exp(-dt * 4));
-    let cur = acts[0], tones = acts[0].tones;
+    let cur = acts[0], tones = acts[0].tones, light = acts[0].light; PAINT.clear();
     for (const a of acts) {
       const r = raw(a), near = r > -.01 && y < a.top + a.len + H; if (r > .1) cur = a;
-      if (r > 0 && a !== acts[0]) { const w = sway(clamp((y - a.top + LEAD * H) / (H * .7))); tones = tones.map((c, i) => c.map((v, j) => mix(v, a.tones[i][j], w))); }
+      if (r > 0 && a !== acts[0]) { const w = sway(clamp((y - a.top + LEAD * H) / (H * .7))); tones = tones.map((c, i) => c.map((v, j) => mix(v, a.tones[i][j], w))); light = light.map((v, i) => mix(v, a.light[i], w)); }
       if (near !== a.shown) { a.shown = near; a.pin.classList.toggle('off', !near); if (near) a.p = clamp(r < .5 ? Math.max(0, r - .2) : r > .8 ? 1 : r - .12); else a.play?.leave?.(); }
       if (!near) continue; const goal = clamp(r); a.p = still ? goal : Math.abs(goal - a.p) < .00004 ? goal : mix(a.p, goal, 1 - Math.exp(-dt * 6.5));
-      for (const q of a.set) move(q, a.p, still); const tint = a.play?.frame?.(a.p, t, dt, { vel, mx, my, W, H, still }); if (tint && a === cur) tones = [tones[0], tones[1].map((v, j) => mix(v, tint[j] * .5, .7)), tint];
+      for (const q of a.set) move(q, a.p, still); const tint = a.play?.frame?.(a.p, t, dt, { vel, mx, my, W, H, still }); PAINT.draw(a.id, a.p, t, still); a.pin.classList.toggle('is-past', a.p > .9); if (tint && a === cur) tones = [tones[0], tones[1].map((v, j) => mix(v, tint[j] * .5, .7)), tint];
     }
     /* after the awakening every scene leans towards black and gold */
     const wake = document.documentElement.classList.contains('is-awake'); gold = still ? +wake : mix(gold, +wake, 1 - Math.exp(-dt * 3)); if (gold > .004) tones = tones.map((c, i) => c.map((v, j) => mix(v, GOLD[i][j], gold * .86)));
     if (cur !== now) { now?.el.classList.remove('on'); cur.el.classList.add('on'); now = cur; heard(cur); }
-    const far = Math.max(1, document.documentElement.scrollHeight - innerHeight); const way = document.querySelector('.bar-way'); if (way) way.style.transform = `scaleX(${(y / far).toFixed(4)})`; SKY.draw(t, dt, tones, y / H, still ? 0 : vel, mx, my, still);
+    const far = Math.max(1, document.documentElement.scrollHeight - innerHeight); const way = document.querySelector('.bar-way'); if (way) way.style.transform = `scaleX(${(y / far).toFixed(4)})`; SKY.draw(t, dt, tones, y / H, still ? 0 : vel, mx, my, still, light);
   }
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) last = performance.now(); });

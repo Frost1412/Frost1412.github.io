@@ -38,5 +38,5 @@ const BURST = (() => {
       },
     };
   }
-  return { make };
+  return { make, sprite };
 })();

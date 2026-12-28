@@ -34,6 +34,10 @@ const SND = (() => {
     crack: t => { hiss(t, .09, { type: 'highpass', from: 5200, to: 2600, vol: .5, peak: .04 }); [1870, 2640, 3310].forEach((f, i) => tone(t + i * .018, f * (.95 + Math.random() * .1), .16, { vol: .07 })); },
     shatter: t => { hiss(t, .7, { type: 'highpass', from: 7800, to: 1700, vol: .7, peak: .03 }); tone(t, 98, .8, { type: 'sine', vol: .8, to: 30 }); for (let i = 0; i < 16; i++) tone(t + .03 + Math.random() * .6, 1500 + Math.random() * 3600, .22, { vol: .06 }); },
     awake: t => { [38, 45, 50, 57, 62, 69].forEach((n, i) => tone(t + .25 + i * .09, hz(n), 2.6, { type: i < 3 ? 'sawtooth' : 'triangle', vol: i < 3 ? .07 : .12, attack: .35 })); tone(t + .1, 36, 2.4, { type: 'sine', vol: .5, to: 55, attack: .5 }); },
+    charge: t => { hiss(t, .62, { from: 300, to: 6500, vol: .3, peak: .9 }); tone(t, 110, .62, { type: 'sawtooth', vol: .07, to: 440, attack: .4 }); },
+    cut: t => { hiss(t, .16, { type: 'highpass', from: 2000, to: 9000, vol: .5, peak: .5 }); [62, 69, 74].forEach(n => tone(t + .05, hz(n), .8, { type: 'sawtooth', vol: .06 })); },
+    tell: t => { tone(t, 73, .7, { type: 'sawtooth', vol: .16, to: 52, attack: .2 }); tone(t, 78, .7, { type: 'sawtooth', vol: .12, to: 55, attack: .2 }); },
+    guard: t => { [1318, 1976, 2637].forEach((f, i) => tone(t + i * .012, f, .5, { vol: .11 })); hiss(t, .1, { type: 'highpass', from: 6000, to: 3000, vol: .4, peak: .05 }); tone(t, 180, .16, { type: 'sine', vol: .4, to: 80 }); },
     win: t => [62, 66, 69, 74, 78, 81].forEach((n, i) => tone(t + i * .1, hz(n), 1.3, { vol: .14 })),
     lose: t => [57, 53, 50].forEach((n, i) => tone(t + i * .22, hz(n), 1, { vol: .18 })),
   };

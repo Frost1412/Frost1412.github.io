@@ -5,47 +5,8 @@ const ART = (() => {
   const got = {}, fetchPic = src => (got[src] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(ok); i.onerror = () => { delete got[src]; no(src); }; i.src = src; }));
   function load(root) { return Promise.all([...root.querySelectorAll('.pic[data-wait]')].map(e => { const src = e.dataset.src, warm = e._warm; if (warm) return warm; return e._warm = fetchPic(src).then(() => { e.firstElementChild.src = src; return e.firstElementChild.decode().catch(() => {}); }).then(() => { e.removeAttribute('data-wait'); if (e.offsetParent && !e.closest('.off') && !e.classList.contains('mf-ground')) MF.reveal(e, { ms: 420 }); }, () => { e._warm = 0; e.classList.add('is-lost'); }); })); }
 
-  const { oval, area, curve, ink, paint, noise } = MF, W = 1000, H = 760, INK = '#05080A', memo = {};
-  const A = (P, c, o = '') => `<path d="${area(P)}" fill="${c}" ${o}/>`, pen = (P, width, o = {}) => `<path d="${ink(W, H, P, { width, ...o })}" fill="${o.color || INK}"/>`;
-  const dry = (x, y, w, h, deg, c, seed) => `<path transform="translate(${x} ${y}) rotate(${deg})" d="${paint('strip', w, h, { seed, lines: false })[0]}" fill="${c}"/>`;
-  const svg = (body, label) => `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${body}</svg>`;
-
-  function bug(label) {
-    const shell = curve([[120, 470], [130, 320], [240, 190], [410, 140], [580, 180], [700, 300], [730, 440], [640, 560], [440, 610], [230, 580], [120, 470]]);
-    const leg = (P, w = [22, 15, 4]) => pen(P, w), head = curve([[690, 330], [780, 300], [880, 350], [910, 440], [860, 530], [760, 550], [680, 500]]);
-    let o = leg([[250, 560], [150, 640], [120, 735]]) + leg([[420, 600], [380, 680], [420, 750]]) + leg([[590, 570], [640, 660], [730, 720]]) + leg([[200, 260], [90, 200], [20, 230]]) + leg([[330, 170], [270, 70], [170, 40]]) + leg([[560, 180], [600, 80], [700, 40]]);
-    o += A(shell, '#962529') + A([...curve([[125, 440], [260, 540], [470, 560], [728, 420]]), ...curve([[730, 440], [640, 560], [440, 610], [230, 580], [120, 470]])], '#2F6E6E') + A(curve([[170, 330], [260, 220], [400, 170], [420, 200], [290, 260], [200, 370]]), '#C2474D');
-    o += dry(230, 268, 230, 26, -34, '#F8F8F5', 5) + A(head, '#0D2226') + A(curve([[700, 480], [790, 520], [890, 470], [860, 530], [760, 550], [690, 505]]), '#2F6E6E');
-    o += A(oval(806, 402, 62, 52), '#FBF5E9') + A(oval(824, 406, 17, 40), INK) + A(oval(818, 386, 7, 9), '#fff') + pen(oval(806, 402, 62, 52, 170, 400), [6, 20, 5]);
-    o += `<g font-family="monospace" font-weight="700" fill="#F8F8F5"><text x="236" y="478" font-size="180" transform="rotate(-9 330 455)">{;}</text></g>`;
-    o += pen(shell, [9, 23, 9]) + pen([[150, 300], [320, 330], [520, 300], [712, 340]], [2, 12, 3]) + pen(head, [8, 20, 8]);
-    o += pen([[880, 500], [950, 520], [985, 470]], [15, 13, 2]) + pen([[850, 535], [900, 600], [965, 590]], [15, 13, 2]) + pen([[780, 310], [800, 200], [900, 130], [960, 160]], [9, 7, 3]) + pen([[830, 318], [890, 240], [985, 230]], [8, 6, 3]);
-    return svg(o, label);
-  }
-  function noiseFoe(label) {
-    const cx = 500, cy = 385, r = MF.rng(11); let o = '';
-    for (let i = 0; i < 84; i++) {
-      const a = i / 84 * Math.PI * 2, l = 60 + 170 * Math.abs(noise(i * .55, 3, 8) * 2) ** .8 + r() * 45, p = (d, s) => [cx + Math.cos(a) * d * 1.18 - Math.sin(a) * s, cy + Math.sin(a) * d * .95 + Math.cos(a) * s], w = 7 + r() * 5;
-      o += A([p(196, -w), p(206 + l, -w * .55), p(212 + l, w * .5), p(196, w)], ['#F8F8F5', '#6DC3C3', '#F8F8F5', '#C2474D', '#2F6E6E'][i % 5]);
-    }
-    o += A(oval(cx, cy, 238, 192), '#0A1316') + A([...oval(cx, cy, 230, 185, 20, 160), ...oval(cx, cy - 14, 224, 150, 160, 20)], '#2F6E6E');
-    const top = oval(cx, cy + 40, 165, 62, 180, 360, 12), low = oval(cx, cy + 40, 165, 96, 180, 0, 12), tooth = (P, d) => { let q = ''; for (let i = 0; i < P.length - 1; i++) { const [a, b] = [P[i], P[i + 1]]; q += A([a, b, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + d * (.7 + .5 * r())]], '#FBF5E9'); } return q; };
-    o += A([...top, ...low.slice().reverse()], '#5E0F14') + tooth(top, 58) + tooth(low, -52) + pen(oval(cx, cy + 40, 165, 62, 176, 364), [4, 17, 4]) + pen(oval(cx, cy + 40, 165, 96, -4, 184), [4, 15, 4]);
-    for (const [x, k] of [[418, 1], [590, .8]]) o += A(oval(x, cy - 84, 46 * k, 30 * k), '#FBF5E9') + A(oval(x + 8, cy - 82, 13 * k, 22 * k), INK) + pen(oval(x, cy - 84, 52 * k, 34 * k, 175, 375), [5, 18, 5]);
-    o += pen(oval(cx, cy, 238, 192, 200, 548), [6, 22, 8]) + dry(320, 270, 130, 18, -42, '#F8F8F5', 3);
-    return svg(o, label);
-  }
-  function deadline(label) {
-    const L = [[330, 130], [318, 230], [390, 320], [470, 380], [392, 450], [316, 540], [330, 640]], R = [[670, 130], [684, 230], [612, 320], [532, 380], [610, 450], [688, 540], [672, 640]], body = [...curve(L), ...curve(R.slice().reverse())];
-    let o = pen([[350, 330], [200, 300], [90, 170], [40, 60]], [20, 17, 3]) + pen([[650, 420], [800, 400], [900, 500], [975, 640]], [20, 17, 3]) + A([[28, 78], [62, 10], [72, 92]], INK) + A([[950, 622], [998, 700], [996, 610]], INK);
-    o += A(body, '#DCE6E2') + A([...curve([[560, 130], [600, 230], [560, 310], [505, 380], [566, 450], [620, 540], [590, 640]]), ...curve(R.slice().reverse())], '#6DC3C3');
-    o += A([...curve([[352, 260], [430, 238], [560, 268], [660, 246]]), ...curve([[612, 320], [532, 380], [470, 380], [390, 320]])], '#B3202C') + A([[494, 378], [508, 378], [510, 560], [490, 560]], '#B3202C') + A([...curve([[324, 628], [400, 560], [500, 500], [600, 566], [676, 628]]), [672, 645], [330, 645]], '#D3163F');
-    o += A(oval(498, 196, 108, 52), '#FBF5E9') + A(oval(520, 198, 38, 44), '#B3202C') + A(oval(524, 198, 15, 32), INK) + A(oval(512, 180, 8, 8), '#fff') + pen(oval(498, 196, 114, 56, 176, 372), [6, 24, 5]) + pen(oval(498, 196, 108, 52, 10, 170), [2, 9, 2]);
-    for (const [y, s] of [[96, 1], [662, 1.08]]) o += A([[500 - 236 * s, y - 34], [500 + 226 * s, y - 42], [500 + 236 * s, y + 24], [500 - 226 * s, y + 34]], '#0D2226') + A([[500 - 236 * s, y - 34], [500 + 226 * s, y - 42], [500 + 228 * s, y - 22], [500 - 232 * s, y - 12]], '#E3A900') + pen([[500 - 236 * s, y - 34], [500 + 226 * s, y - 42], [500 + 236 * s, y + 24], [500 - 226 * s, y + 34], [500 - 236 * s, y - 34]], [9, 16, 9], { straight: 1 });
-    o += pen(L, [12, 20, 12]) + pen(R, [12, 20, 12]) + dry(362, 520, 110, 18, 62, '#F8F8F5', 6);
-    return svg(`<g transform="rotate(7 500 380)">${o}</g>`, label);
-  }
-  const FOE = { bug, noise: noiseFoe, deadline }, foe = (id, label) => (memo[id] ||= FOE[id]('@@')).replace('@@', label);
+  const { noise } = MF;
+  const foe = (id, label) => FOES(id).replace('@@', label);
 
   const ICON = { book: 'M0 -14C-10 -22 -26 -22 -34 -17V20C-26 15 -10 15 0 23C10 15 26 15 34 20V-17C26 -22 10 -22 0 -14ZM0 -14V23', star: 'M0 -38L7 -9L36 -11L11 4L21 32L0 12L-21 32L-11 4L-36 -11L-7 -9Z',
     gear: 'M' + Array.from({ length: 8 }, (_, j) => [[-13, 26], [-9, 35], [9, 35], [13, 26]].map(([d, r]) => { const a = (j * 45 + d) * Math.PI / 180; return `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; }).join('L')).join('L') + 'ZM12 0A12 12 0 1 0 -12 0A12 12 0 1 0 12 0Z',

@@ -2,7 +2,6 @@
 const ACTS = (() => {
   const { film: F, quests, side, classes, virtues, me, ui, menu } = DATA, { T, show, letters, words, k, mix, ease, sway, clamp } = FILM, pic = ART.pic, TAU = Math.PI * 2;
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)], out = u => (/^http/.test(u) ? ' target="_blank" rel="noopener"' : ''), quest = id => quests.find(q => q.id === id), word = id => menu.find(m => m.id === id);
-  const SIL = $('#b-sil path').getAttribute('d'); // the portrait's outline, drawn once in index.html for the loader
   const hue = h => `--mf-accent:${h};--mf-on:${MF.on(h)}`;
   const HUE = { rinascita: '#F4224A', codex: '#19B5A5', finance: '#4FBF6B', vox: '#BB66D1', maestro: '#E3A900' }, CLASS = ['#F0479F', '#8F7BFF', '#FF8A1F'];
   /* eight emotions: height, speed, roughness, colour */
@@ -19,10 +18,10 @@ const ACTS = (() => {
   function html(t) {
     const q = id => quest(id), isle = q('rinascita');
     return [
-      act('title', 'title', 210, 0, '#F4224A', '#04100F #0D3638 #5E1420', `<canvas class="h-burst" aria-hidden="true"></canvas><i class="sun" ${T('0 0 .1 .95', '', 's5.5 o0', 10)}></i><div class="h-ring" ${T('0 0 .1 .9', '', 's7 o0', 16)}>${ring('', '{"thick":15,"gaps":[[-64,13],[128,22]]}')}</div>
+      act('title', 'title', 210, 0, '#F4224A', '#04100F #0D3638 #5E1420', `<canvas class="h-burst" aria-hidden="true"></canvas><i class="sun" ${T('0 0 .1 .95', '', 's5.5 o0', 10)}></i><div class="h-ring" ${T('0 0 .1 .9', '', 's7 o0', 16)}>${AWAKE.dial}${ring('', '{"thick":15,"gaps":[[-64,13],[128,22]]}')}</div>
         <h1 class="h-name"><span class="l1">${letters('Kaiser', [0, 0, .08, .62], { step: 0, back: .035, to: (i) => `X${-90 - i * 30} y${i % 2 ? 12 : -16} r${i % 2 ? 24 : -20} o0`, cls: 'rise' })}</span><span class="l2">${letters('Kim', [0, 0, .14, .66], { step: 0, back: .04, to: i => `X${120 + i * 60} y${i % 2 ? -14 : 16} r${i % 2 ? -18 : 26} o0`, cls: 'rise late' })}</span></h1>
-        <div class="h-me" ${T('0 0 .06 .9', '', 's1.7 y34 o0', -14)}>${[1, 2].map(n => `<svg class="h-echo e${n}" viewBox="0 0 872 1108" aria-hidden="true"><path d="${SIL}"/></svg>`).join('')}${pic('me-back', '', 'Kaiser Kim')}</div><canvas class="h-burst is-front" aria-hidden="true"></canvas>
-        <div class="h-text" ${T('0 0 .04 .42', '', 'y-14 o0')}><p class="h-motto">Per aspera ad astra</p><p class="h-role">${t(F.role)}</p><p class="btns"><a class="mf-btn is-hot" data-mf="tag" href="#journal">${t(F.begin)}</a><a class="mf-btn" data-mf="tag" href="#resume">${t(ui.sheet)}</a></p></div><p class="h-hint" ${T('0 0 .01 .16', '', 'o0')}>${t(F.hint)}<i></i></p>`),
+        <div class="h-me" ${T('0 0 .06 .9', '', 's1.7 y34 o0', -14)}>${AWAKE.echoes()}${pic('me-back', '', 'Kaiser Kim')}${AWAKE.self(t(F.press))}</div><canvas class="h-burst is-front" aria-hidden="true"></canvas>
+        <div class="h-text" ${T('0 0 .04 .42', '', 'y-14 o0')}><p class="h-motto">Per aspera ad astra</p><p class="h-role is-day">${t(F.role)}</p><p class="h-role is-night">${t(F.awake)}</p><p class="btns"><a class="mf-btn is-hot" data-mf="tag" href="#journal">${t(F.begin)}</a><a class="mf-btn" data-mf="tag" href="#resume">${t(ui.sheet)}</a></p></div><p class="h-hint" ${T('0 0 .01 .16', '', 'o0')}>${t(F.hint)}<i></i></p>`),
 
       act('vow', 'journal', 230, .72, '#F2B70C', '#030B0D #0B2A33 #7A4A12', `<div class="v-halo" ${T('0 .5 .8 1', 's.4 o0', 's2.2 o0')}></div><p class="vow">${words(t(F.vow), .1, .7)}</p>`),
 
@@ -82,12 +81,13 @@ const ACTS = (() => {
 
   const plays = (t, api) => ({
     title(pin) {
-      const [a, b] = $$('.h-burst', pin), sun = $('.sun', pin), burst = BURST.make(a, b), root = document.documentElement; let born = null, kick = 0, shaken = false;
-      pin.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; kick = 1; SND.play('hit'); });
+      const [a, b] = $$('.h-burst', pin), sun = $('.sun', pin), burst = BURST.make(a, b), root = document.documentElement; let born = null, kick = 0, shaken = false; const egg = AWAKE.make(pin, () => { born = null; });
+      pin.addEventListener('click', e => { if (e.target.closest('a,button')) return; if (e.target === egg.press) kick = egg.hit(e.clientX, e.clientY); else { kick = 1; SND.play('hit'); } });
+      egg.press.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); kick = egg.hit(...egg.middle()); } });
       return {
-        size(w, h) { burst.size(w, h, sun.offsetLeft + sun.offsetWidth / 2, sun.offsetTop + sun.offsetHeight / 2, sun.offsetWidth / 2); }, leave() { born = null; },
+        size(w, h) { burst.size(w, h, sun.offsetLeft + sun.offsetWidth / 2, sun.offsetTop + sun.offsetHeight / 2, sun.offsetWidth / 2); }, leave() { born = null; egg.calm(); },
         frame(p, time, dt, { still }) {
-          if (!root.classList.contains('is-open')) return; born ??= time; const age = time - born; kick *= Math.exp(-dt * 3.4); burst.frame(still ? 9 : age, p, time, kick, still);
+          if (!root.classList.contains('is-open')) return; born ??= time; const age = time - born; kick *= Math.exp(-dt * 3.4); burst.frame(still ? 9 : age, p, time, kick, still, AWAKE.on); egg.frame(dt);
           const jolt = still ? 0 : Math.max(0, 1 - age / .55) ** 2 * 15 + kick * kick * 6; if (jolt > .2) { pin.style.transform = `translate(${((Math.random() - .5) * 2 * jolt).toFixed(1)}px,${((Math.random() - .5) * 2 * jolt).toFixed(1)}px)`; shaken = true; } else if (shaken) { pin.style.transform = ''; shaken = false; }
         },
       };

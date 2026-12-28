@@ -34,6 +34,10 @@ const SND = (() => {
     weak: t => { FX.hit(t); [81, 86, 93].forEach((n, i) => tone(t + .04 + i * .05, hz(n), .5, { vol: .12 })); },
     hurt: t => { tone(t, 90, .35, { type: 'sawtooth', vol: .25, to: 38 }); hiss(t, .3, { type: 'lowpass', from: 1500, to: 120, vol: .5, peak: .05 }); },
     meteor: t => { hiss(t, .45, { from: 5000, to: 300, vol: .3, peak: .8 }); tone(t + .42, 80, .6, { type: 'sine', vol: .6, to: 28 }); },
+    heart: t => { tone(t, 62, .16, { type: 'sine', vol: .75, to: 36 }); tone(t + .19, 54, .2, { type: 'sine', vol: .5, to: 32 }); },
+    crack: t => { hiss(t, .09, { type: 'highpass', from: 5200, to: 2600, vol: .5, peak: .04 }); [1870, 2640, 3310].forEach((f, i) => tone(t + i * .018, f * (.95 + Math.random() * .1), .16, { vol: .07 })); },
+    shatter: t => { hiss(t, .7, { type: 'highpass', from: 7800, to: 1700, vol: .7, peak: .03 }); tone(t, 98, .8, { type: 'sine', vol: .8, to: 30 }); for (let i = 0; i < 16; i++) tone(t + .03 + Math.random() * .6, 1500 + Math.random() * 3600, .22, { vol: .06 }); },
+    awake: t => { [38, 45, 50, 57, 62, 69].forEach((n, i) => tone(t + .25 + i * .09, hz(n), 2.6, { type: i < 3 ? 'sawtooth' : 'triangle', vol: i < 3 ? .07 : .12, attack: .35 })); tone(t + .1, 36, 2.4, { type: 'sine', vol: .5, to: 55, attack: .5 }); },
     win: t => [62, 66, 69, 74, 78, 81].forEach((n, i) => tone(t + i * .1, hz(n), 1.3, { vol: .14 })),
     lose: t => [57, 53, 50].forEach((n, i) => tone(t + i * .22, hz(n), 1, { vol: .18 })),
   };

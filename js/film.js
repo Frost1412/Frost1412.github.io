@@ -4,7 +4,7 @@
 const FILM = (() => {
   const clamp = v => (v < 0 ? 0 : v > 1 ? 1 : v), k = (p, a, b) => (b <= a ? +(p >= b) : clamp((p - a) / (b - a))), mix = (a, b, t) => a + (b - a) * t;
   const ease = x => 1 - (1 - x) ** 3, sink = x => x * x * x, sway = x => (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
-  const LEAD = .42; let acts = [], W = 1, H = 1, vel = 0, was = 0, mx = 0, my = 0, tx = 0, ty = 0, last = 0, on = false, now = null, heard = () => {}, t = 0;
+  const LEAD = .42, GOLD = ['#040301', '#2B1B03', '#A87206'].map(SKY.rgb); let gold = 0, acts = [], W = 1, H = 1, vel = 0, was = 0, mx = 0, my = 0, tx = 0, ty = 0, last = 0, on = false, now = null, heard = () => {}, t = 0;
 
   /* ---------- writing ---------- */
   const T = (w, from = '', to = '', z = 0) => `data-t="${w}|${from}|${to}"${z ? ` data-z="${z}"` : ''}`;
@@ -50,6 +50,8 @@ const FILM = (() => {
       if (!near) continue; const goal = clamp(r); a.p = still ? goal : Math.abs(goal - a.p) < .00004 ? goal : mix(a.p, goal, 1 - Math.exp(-dt * 6.5));
       for (const q of a.set) move(q, a.p, still); const tint = a.play?.frame?.(a.p, t, dt, { vel, mx, my, W, H, still }); if (tint && a === cur) tones = [tones[0], tones[1].map((v, j) => mix(v, tint[j] * .5, .7)), tint];
     }
+    /* after the awakening every scene leans towards black and gold */
+    const wake = document.documentElement.classList.contains('is-awake'); gold = still ? +wake : mix(gold, +wake, 1 - Math.exp(-dt * 3)); if (gold > .004) tones = tones.map((c, i) => c.map((v, j) => mix(v, GOLD[i][j], gold * .86)));
     if (cur !== now) { now?.el.classList.remove('on'); cur.el.classList.add('on'); now = cur; heard(cur); }
     const far = Math.max(1, document.documentElement.scrollHeight - innerHeight); const way = document.querySelector('.bar-way'); if (way) way.style.transform = `scaleX(${(y / far).toFixed(4)})`; SKY.draw(t, dt, tones, y / H, still ? 0 : vel, mx, my, still);
   }

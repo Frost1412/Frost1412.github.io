@@ -23,6 +23,7 @@ const DATA = (() => {
   /* the narration, scene by scene. *Words between stars* take the accent colour */
   const film = {
     role: ['I raise worlds out of code, and teach machines to listen to people.', 'Tôi dựng những thế giới bằng mã nguồn, và dạy cho cỗ máy biết lắng nghe con người.'],
+    awake: ['You looked long enough to see me.', 'Ngươi đã nhìn đủ lâu để thấy ta.'], press: ['Portrait of Kaiser Kim', 'Chân dung Kaiser Kim'],
     begin: ['Raise the curtain', 'Kéo màn lên'], hint: ['Scroll to begin', 'Cuộn để bắt đầu'],
     vow: ['A résumé can only tell you *what I did.* So I raised a *whole world* instead, for you to walk through and see *how I work.*', 'Một bản lý lịch chỉ kể được rằng tôi *đã làm gì.* Vậy nên tôi dựng hẳn *một thế giới,* để bạn tự mình bước vào, và thấy tôi *làm việc ra sao.*'],
     km: ['kilometres, as the crow flies', 'cây số, tính theo đường chim bay'],

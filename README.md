@@ -2,7 +2,7 @@
 
 **[frost1412.github.io](https://frost1412.github.io/)**
 
-Fourteen scenes on one page, and your scroll is the camera: fly through the ring, travel from Hanoi to Lecce, watch an island fill with settlements, let files pour into a book, see a voice change its mood, win a turn-based fight. A slow painting flows behind everything and changes colour from scene to scene. English and Vietnamese.
+Fifteen scenes on one page, and your scroll is the camera: fly through the ring, travel from Hanoi to Lecce, watch an island fill with settlements, let files pour into a book, see a voice change its mood, mend a broken work of art, win a turn-based fight. A slow painting flows behind everything and changes colour from scene to scene. English and Vietnamese.
 
 In a hurry? The [one-page résumé](https://frost1412.github.io/#resume) has everything on one sheet, ready to print.
 

@@ -67,6 +67,14 @@ const PAINT = (() => {
       const e = ease(k(p, .02, .16)), v = e * (1 - k(p, .9, 1)), [x, y] = at(72, 39, 72, 34); glow(x, y, U * 70, color, .5 * v); if (still) return;
       for (let i = 0; i < 6; i++) { const u = (t * .16 + i / 6) % 1; arc(x, y, U * (6 + u * (up ? 70 : 104)), Math.PI * (.8 + u * .06), Math.PI * (.4 - u * .12), U * (.5 + 1.5 * (1 - u)), i % 3 ? color : '#F8F8F5', 1, Math.sin(u * Math.PI) * .5 * v, i); }
     },
+    /* a colourless burst that takes its colours back while the easel is mended; then the sun of the giant */
+    masterpets(p, t, still, { mend = 0, wake = 0 } = {}) {
+      const e = k(p, .02, .22), z = k(p, .88, 1), v = 1 - z, [x, y] = at(69, 45, 50, 31), R = U * (up ? 34 : 31), w = ease(wake), S = R * (1 + w * .22), words = up ? [Math.PI / 2, .95] : [Math.PI, .8]; glow(x, y, U * 92, '#2C6BD6', .55 * ease(e) * v); glow(x, y, U * 88, '#C2760C', .6 * mend * v);
+      const C = ['#FF6B57', '#FFC53A', '#3E8BFF', '#F8F8F5', '#2EC4A6', '#FFC53A', '#E8457A', '#F8F8F5', '#3E8BFF', '#FF8A1F', '#FF6B57'], o = { n: 36, cols: ['#1A2A55', '#24386E', '#2E4684', '#17244A'], dim: ['#101C3E', '#17244A'], words, seed: 27, len: [.8, 1.9], wide: [.12, .28] }; if (mend < 1) throwOut(burst('mp0', o), x, y, R, e, z, t, still); throwOut(burst('mp1', { ...o, cols: C, dim: ['#1F4FA8', '#7A3B12', '#1B3C86'] }), x, y, S, mend, z, t, still);
+      sun(x, y, S * ease(e), ['#3D538F', '#14213F'], v); sun(x, y, S * sway(mend), w > .5 ? ['#FFD45A', '#E0600F'] : ['#FFD96A', '#F08A1C'], v); range(2, i => arc(x, y, S * (1.1 + i * .15), (still ? 0 : t * (i ? -.14 : .18)) + i * 2, TAU * .36, U * (1.4 - i * .5), i ? '#FFC53A' : '#F8F8F5', mend, .85 * v, i + 6));
+      if (wake > 0 && wake < 1 && !still) range(16, i => { const s = clamp(wake * 1.5 - i * .025), a = i * 2.4, d = S * (.3 + s * (1 + i % 4 * .22)), r = U * (1.1 + i % 3 * .8) * (1 - s * .4), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d * .8 + s * s * U * 34; g.globalAlpha = (1 - s) * v; g.fillStyle = dye(i % 3 ? '#CFA883' : '#8A6148'); g.beginPath(); range(5, j => g.lineTo(X + Math.cos(a + s * 5 + j * 1.257) * r * (1 + .3 * Math.sin(j * 5 + i)), Y + Math.sin(a + s * 5 + j * 1.257) * r)); g.fill(); });
+      const n = sway(k(p, .1, .22)); range(2, i => stroke(W + U * 4, up ? U * (26 - i * 9) : H - U * (4 + i * 8), Math.PI + (i ? -.012 : .012), up ? W * 1.1 : W * .31 + U * (80 - i * 5), U * (up ? 15 : 15), '#060B1C', i + 1, n - i * .06, v)); // ink under the numbers
+    },
     /* the grooves of the record, laid down by hand */
     maestro(p, t, still) {
       const e = k(p, .02, .5), z = k(p, .86, 1), v = 1 - z, [x, y] = at(67, 52, 50, 30), C = ['#F2B70C', '#F4224A', '#F8F8F5', '#7A4300', '#F2B70C', '#8E1534', '#E3A900', '#F8F8F5', '#4A2C02']; glow(x, y, U * 86, '#C27A00', .55 * ease(e) * v);
@@ -98,7 +106,7 @@ const PAINT = (() => {
     },
   };
   /* where the light of the sky falls in each scene */
-  const LIGHT = { title: [.62, .5], vow: [.5, .02], road: [.76, .5], quests: [.5, .5], codex: [.68, .55], finance: [.7, .35], vox: [.76, .6], maestro: [.67, .5], side: [.95, .5], archetypes: [.5, .52], trial: [.32, .56], bonds: [.25, .5], end: [.5, .5] };
+  const LIGHT = { title: [.62, .5], vow: [.5, .02], road: [.76, .5], quests: [.5, .5], codex: [.68, .55], finance: [.7, .35], vox: [.76, .6], masterpets: [.69, .45], maestro: [.67, .5], side: [.95, .5], archetypes: [.5, .52], trial: [.32, .56], bonds: [.25, .5], end: [.5, .5] };
 
   return {
     light: id => LIGHT[id] || [.6, .5], more: {},
